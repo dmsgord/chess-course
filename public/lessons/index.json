@@ -263,36 +263,36 @@
  {
   "id": "L30",
   "number": 30,
-  "block": "F",
-  "blockTitle": "Стратегия",
-  "title": "Активные и пассивные фигуры",
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Ловушки: как они работают и мат на f7",
   "file": "L30.json",
   "available": false
  },
  {
   "id": "L31",
   "number": 31,
-  "block": "F",
-  "blockTitle": "Стратегия",
-  "title": "Хороший и плохой слон",
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Ловушка Легаля и связанный конь",
   "file": "L31.json",
   "available": false
  },
  {
   "id": "L32",
   "number": 32,
-  "block": "F",
-  "blockTitle": "Стратегия",
-  "title": "Слабые поля и форпосты",
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Шах ферзём с вилкой: ловим незащищённые фигуры",
   "file": "L32.json",
   "available": false
  },
  {
   "id": "L33",
   "number": 33,
-  "block": "F",
-  "blockTitle": "Стратегия",
-  "title": "Открытые линии и ладья на 7-й горизонтали",
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Ловушки у рокированного короля",
   "file": "L33.json",
   "available": false
  },
@@ -301,7 +301,7 @@
   "number": 34,
   "block": "F",
   "blockTitle": "Стратегия",
-  "title": "Изолированная пешка",
+  "title": "Активные и пассивные фигуры",
   "file": "L34.json",
   "available": false
  },
@@ -310,7 +310,7 @@
   "number": 35,
   "block": "F",
   "blockTitle": "Стратегия",
-  "title": "Сдвоенные, отсталые, висячие пешки",
+  "title": "Хороший и плохой слон",
   "file": "L35.json",
   "available": false
  },
@@ -319,7 +319,7 @@
   "number": 36,
   "block": "F",
   "blockTitle": "Стратегия",
-  "title": "Проходная пешка: создать и продвинуть",
+  "title": "Слабые поля и форпосты",
   "file": "L36.json",
   "available": false
  },
@@ -328,94 +328,130 @@
   "number": 37,
   "block": "F",
   "blockTitle": "Стратегия",
-  "title": "План за 4 вопроса",
+  "title": "Открытые линии и ладья на 7-й горизонтали",
   "file": "L37.json",
   "available": false
  },
  {
   "id": "L38",
   "number": 38,
-  "block": "G",
-  "blockTitle": "Атака на короля",
-  "title": "Атака при одноимённых рокировках",
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Изолированная пешка",
   "file": "L38.json",
   "available": false
  },
  {
   "id": "L39",
   "number": 39,
-  "block": "G",
-  "blockTitle": "Атака на короля",
-  "title": "Разноимённые рокировки",
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Сдвоенные, отсталые, висячие пешки",
   "file": "L39.json",
   "available": false
  },
  {
   "id": "L40",
   "number": 40,
-  "block": "H",
-  "blockTitle": "Эндшпиль",
-  "title": "Активный король и квадрат пешки",
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Проходная пешка: создать и продвинуть",
   "file": "L40.json",
-  "available": true
+  "available": false
  },
  {
   "id": "L41",
   "number": 41,
-  "block": "H",
-  "blockTitle": "Эндшпиль",
-  "title": "Оппозиция и ключевые поля",
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "План за 4 вопроса",
   "file": "L41.json",
-  "available": true
+  "available": false
  },
  {
   "id": "L42",
   "number": 42,
-  "block": "H",
-  "blockTitle": "Эндшпиль",
-  "title": "Ладейный эндшпиль: позиция Филидора",
+  "block": "G",
+  "blockTitle": "Атака на короля",
+  "title": "Атака при одноимённых рокировках",
   "file": "L42.json",
-  "available": true
+  "available": false
  },
  {
   "id": "L43",
   "number": 43,
-  "block": "H",
-  "blockTitle": "Эндшпиль",
-  "title": "Ладейный эндшпиль: позиция Лусены",
+  "block": "G",
+  "blockTitle": "Атака на короля",
+  "title": "Разноимённые рокировки",
   "file": "L43.json",
-  "available": true
+  "available": false
  },
  {
   "id": "L44",
   "number": 44,
   "block": "H",
   "blockTitle": "Эндшпиль",
-  "title": "Ферзь против пешки",
+  "title": "Активный король и квадрат пешки",
   "file": "L44.json",
   "available": true
  },
  {
   "id": "L45",
   "number": 45,
-  "block": "I",
-  "blockTitle": "Турнир",
-  "title": "Время на часах",
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Оппозиция и ключевые поля",
   "file": "L45.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L46",
   "number": 46,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Ладейный эндшпиль: позиция Филидора",
+  "file": "L46.json",
+  "available": true
+ },
+ {
+  "id": "L47",
+  "number": 47,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Ладейный эндшпиль: позиция Лусены",
+  "file": "L47.json",
+  "available": true
+ },
+ {
+  "id": "L48",
+  "number": 48,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Ферзь против пешки",
+  "file": "L48.json",
+  "available": true
+ },
+ {
+  "id": "L49",
+  "number": 49,
+  "block": "I",
+  "blockTitle": "Турнир",
+  "title": "Время на часах",
+  "file": "L49.json",
+  "available": false
+ },
+ {
+  "id": "L50",
+  "number": 50,
   "block": "I",
   "blockTitle": "Турнир",
   "title": "Как получить разряд",
-  "file": "L46.json",
+  "file": "L50.json",
   "available": false
  },
  {
   "id": "N01",
-  "number": 47,
+  "number": 51,
   "block": "N",
   "blockTitle": "После курса: свежие партии",
   "title": "Что изменилось в новых партиях",

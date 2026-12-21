@@ -12,7 +12,7 @@ export interface LessonIndexEntry {
   title: string;
   file: string;
   available: boolean;
-  /** Уроки после основного курса (по свежим партиям) — не входят в «урок N из 46». */
+  /** Уроки после основного курса (по свежим партиям) — не входят в «урок N из 50». */
   extra?: boolean;
 }
 
