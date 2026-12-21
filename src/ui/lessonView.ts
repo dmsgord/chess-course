@@ -266,7 +266,12 @@ export function openLesson(ctx: Ctx) {
       const b = h("button", "primary", s.stage === "practice" ? "Дальше" : "К итогу");
       if (s.stage === "drill") b.textContent = "К закреплению";
       b.onclick = () => render();
-      setTimeout(() => b.focus(), 0);
+      setTimeout(() => {
+        // Без резкого прыжка: фокус без прокрутки, затем плавно показываем объяснение, если оно ниже экрана.
+        b.focus({ preventScroll: true });
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        fb.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+      }, 350);
       return b;
     }
 
