@@ -375,7 +375,7 @@
   "blockTitle": "Атака на короля",
   "title": "Атака при одноимённых рокировках",
   "file": "L42.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L43",
