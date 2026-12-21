@@ -1,0 +1,445 @@
+import { Chess } from "chess.js";
+import type { Lesson, PracticeItem, Uci } from "../lesson/schema";
+import { uciToMove } from "../lesson/schema";
+import { checkMove } from "../lesson/check";
+import { answer, finishDrill, skipItem, startSession, summary, type SessionSnapshot } from "../lesson/session";
+import { createBoard, type BoardApi } from "./board";
+import { getEngine } from "../engine/engine";
+import type { Progress } from "../progress/store";
+import { saveProgress, markStudyDay } from "../progress/store";
+import { localDate, scheduleAfterAnswer } from "../progress/srs";
+
+const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", html = ""): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html) e.innerHTML = html;
+  return e;
+};
+
+const FIG: Record<string, string> = { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘" };
+/** Qxh8 → ♕xh8: фигурки читаются быстрее английских букв. */
+export function figurines(t: string): string {
+  return t.replace(/\b([KQRBN])([a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)/g, (_, p: string, rest: string) => FIG[p] + "\uFE0E" + rest);
+}
+
+/** Простая разметка текста урока: абзацы через пустую строку, **жирный**, фигурки в ходах. */
+export function richText(t: string): string {
+  const esc = figurines(t.replace(/&/g, "&amp;").replace(/</g, "&lt;"));
+  return esc
+    .split(/\n\s*\n/)
+    .map((p) => `<p>${p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
+function sideToMove(fen: string) {
+  return fen.split(" ")[1] === "w" ? "белых" : "чёрных";
+}
+
+function san(fen: string, uci: Uci): string {
+  try {
+    return figurines(new Chess(fen).move(uciToMove(uci)).san);
+  } catch {
+    return uci;
+  }
+}
+
+interface Ctx {
+  root: HTMLElement;
+  lesson: Lesson;
+  progress: Progress;
+  total: number; // всего уроков в курсе
+  blockTitle: string;
+  onExit(): void;
+  isReview?: boolean;
+}
+
+export function openLesson(ctx: Ctx) {
+  const { lesson, progress } = ctx;
+  let s: SessionSnapshot =
+    !ctx.isReview && progress.session?.lessonId === lesson.id ? progress.session : startSession(lesson);
+  let board: BoardApi | null = null;
+
+  const persist = async () => {
+    if (!ctx.isReview) progress.session = s;
+    await saveProgress(progress);
+  };
+
+  function crumb() {
+    if (ctx.isReview) return "Повторение";
+    return `${ctx.blockTitle} · урок ${lesson.number} из ${ctx.total}`;
+  }
+
+  function frame(): { boardEl: HTMLElement; panel: HTMLElement } {
+    ctx.root.replaceChildren();
+    const top = h("div", "topbar");
+    const back = h("button", "link", "← Курс");
+    back.onclick = () => {
+      board?.destroy();
+      ctx.onExit();
+    };
+    top.append(back, h("span", "crumb", crumb()));
+    const screen = h("div", "screen");
+    const boardEl = h("div", "board-col");
+    const panel = h("div", "panel");
+    screen.append(boardEl, panel);
+    ctx.root.append(top, screen);
+    return { boardEl, panel };
+  }
+
+  function render() {
+    board?.destroy();
+    board = null;
+    if (s.stage === "intro") return renderIntro();
+    if (s.stage === "practice") return renderPractice();
+    if (s.stage === "drill") return renderDrill();
+    return renderSummary();
+  }
+
+  // ---------- Идея ----------
+  function renderIntro() {
+    const { boardEl, panel } = frame();
+    const ills = lesson.illustrations;
+    let k = 0;
+    const cap = h("div", "caption");
+    const showIll = () => {
+      const il = ills[k];
+      if (!board) board = createBoard(boardEl, { fen: il.fen, orientation: orient(il.fen), onMove: () => {} });
+      board.setPosition(il.fen, undefined, false);
+      board.showArrows(il.arrows);
+      cap.innerHTML = richText(il.caption) + (ills.length > 1 ? `<div class="ill-nav">${k + 1} / ${ills.length}</div>` : "");
+    };
+    if (ills.length) {
+      showIll();
+      boardEl.append(cap);
+      if (ills.length > 1) {
+        const nav = h("div", "row");
+        const prev = h("button", "ghost", "←");
+        const next = h("button", "ghost", "→");
+        prev.onclick = () => ((k = (k + ills.length - 1) % ills.length), showIll());
+        next.onclick = () => ((k = (k + 1) % ills.length), showIll());
+        nav.append(prev, next);
+        boardEl.append(nav);
+      }
+    }
+    panel.append(h("h1", "title", lesson.title));
+    panel.append(h("div", "why", `<b>Зачем.</b> ${lesson.why}`));
+    panel.append(h("div", "idea", richText(lesson.idea)));
+    if (lesson.rule) panel.append(h("div", "rule", `<span class="label">Правило урока</span>${richText(lesson.rule)}`));
+    const go = h("button", "primary", `К задачам · ${lesson.practice.length}`);
+    go.onclick = async () => {
+      s = { ...s, stage: "practice" };
+      await persist();
+      render();
+    };
+    const act = h("div", "actions");
+    act.append(go);
+    panel.append(act);
+  }
+
+  function orient(fen: string): "white" | "black" {
+    return fen.split(" ")[1] === "w" ? "white" : "black";
+  }
+
+  // ---------- Практика ----------
+  function renderPractice() {
+    const { boardEl, panel } = frame();
+    const item: PracticeItem = lesson.practice[s.itemIndex];
+    // позиция с учётом уже сделанных ходов линии
+    const g = new Chess(item.fen);
+    for (let i = 0; i < s.playerMoveIndex * 2; i++) g.move(uciToMove(item.line[i]));
+    let fen = g.fen();
+    const n = lesson.practice.length;
+
+    panel.append(h("div", "task", `Позиция ${s.itemIndex + 1} из ${n} · ход ${sideToMove(item.fen)}`));
+    if (lesson.kind === "test" && !ctx.isReview && s.itemIndex === 0 && lesson.why) panel.append(h("div", "item-prompt", lesson.why));
+    if (item.prompt) panel.append(h("div", "item-prompt", item.prompt));
+    const dots = h("div", "dots");
+    lesson.practice.forEach((it, i) => {
+      const st = s.firstTry[it.id];
+      dots.append(h("span", i === s.itemIndex ? "cur" : st === true ? "ok" : st === false ? "bad" : ""));
+    });
+    panel.append(dots);
+    if (lesson.kind !== "test" && !ctx.isReview) {
+      const det = h("details", "idea-fold");
+      det.append(h("summary", "", "Идея урока"), h("div", "idea", richText(lesson.idea)));
+      if (lesson.rule) det.append(h("div", "rule", richText(lesson.rule)));
+      panel.append(det);
+    }
+    const fb = h("div", "feedback");
+    panel.append(fb);
+    const actions = h("div", "actions");
+    const hintBtn = h("button", "ghost", "Подсказка");
+    const showBtn = h("button", "ghost", "Показать ход");
+    actions.append(hintBtn, showBtn);
+    panel.append(actions);
+
+    hintBtn.onclick = () => {
+      fb.className = "feedback hint";
+      fb.innerHTML = richText(item.hint);
+    };
+    showBtn.onclick = () => revealAndNext();
+    const report = h("button", "link report", "Здесь ошибка?");
+    report.onclick = async () => {
+      const text = prompt("Что не так в этой задаче? (ход, подсказка, объяснение)");
+      if (!text) return;
+      (progress.reports ??= []).push({ itemId: item.id, text, date: new Date().toISOString() });
+      await saveProgress(progress);
+      report.textContent = "Записал, спасибо";
+      report.disabled = true;
+    };
+    panel.append(report);
+
+    function revealAndNext() {
+      const best = item.line[s.playerMoveIndex * 2];
+      board!.setPosition(fen, undefined, false);
+      board!.showArrows([[best.slice(0, 2), best.slice(2, 4)]]);
+      fb.className = "feedback bad";
+      fb.innerHTML = `<b>Ход: ${san(fen, best)}.</b>` + richText(item.explanation);
+      recordAnswer(false);
+      s = skipItem(s, lesson);
+      persist();
+      actions.replaceChildren(nextBtn());
+    }
+
+    function nextBtn() {
+      const b = h("button", "primary", s.stage === "practice" ? "Дальше" : "К итогу");
+      if (s.stage === "drill") b.textContent = "К закреплению";
+      b.onclick = () => render();
+      setTimeout(() => b.focus(), 0);
+      return b;
+    }
+
+    board = createBoard(boardEl, {
+      fen,
+      orientation: orient(item.fen),
+      onMove: async (mv) => {
+        const res = checkMove(item, s.playerMoveIndex, mv);
+        const best = item.line[s.playerMoveIndex * 2];
+        if (res === "wrong") {
+          const r = answer(s, lesson, res);
+          s = r.s;
+          await persist();
+          board!.setPosition(fen);
+          if (r.feedback === "hint") {
+            fb.className = "feedback hint";
+            fb.innerHTML = `<b>Не то.</b>` + richText(item.hint);
+          } else {
+            board!.setPosition(fen, undefined, false);
+            board!.showArrows([[best.slice(0, 2), best.slice(2, 4)]]);
+            fb.className = "feedback bad";
+            fb.innerHTML = `<b>Правильно: ${san(fen, best)}.</b>` + richText(item.explanation);
+            recordAnswer(false);
+            s = skipItem(s, lesson);
+            await persist();
+            actions.replaceChildren(nextBtn());
+          }
+          return;
+        }
+        const wasLast = s.playerMoveIndex === Math.ceil(item.line.length / 2) - 1;
+        const r = answer(s, lesson, res);
+        // для продолжения линии всегда играем главный ход
+        const played = res === "best" ? mv : best;
+        const g2 = new Chess(fen);
+        g2.move(uciToMove(played));
+        if (res === "accepted") {
+          fb.className = "feedback good";
+          fb.innerHTML = `<b>Тоже годится.</b> ${wasLast ? "" : `Продолжим с главного хода ${san(fen, best)}.`}`;
+        }
+        if (!wasLast) {
+          const reply = item.line[s.playerMoveIndex * 2 + 1];
+          s = r.s;
+          await persist();
+          board!.setPosition(g2.fen(), [played.slice(0, 2), played.slice(2, 4)], false);
+          setTimeout(() => {
+            const before = g2.fen();
+            g2.move(uciToMove(reply));
+            fen = g2.fen();
+            board!.setPosition(fen, [reply.slice(0, 2), reply.slice(2, 4)]);
+            if (res === "best") {
+              fb.className = "feedback good";
+              fb.innerHTML = `<b>Верно.</b> Соперник ответил ${san(before, reply)}. Твой ход.`;
+            }
+          }, 450);
+          return;
+        }
+        board!.setPosition(g2.fen(), [played.slice(0, 2), played.slice(2, 4)], false);
+        const clean = s.firstTry[item.id] !== false;
+        recordAnswer(clean);
+        s = r.s;
+        await persist();
+        fb.className = "feedback good";
+        fb.innerHTML = `<b>${res === "best" ? "Верно" : "Тоже годится"}.</b>` + richText(item.explanation);
+        actions.replaceChildren(nextBtn());
+      },
+    });
+    board.setPosition(fen);
+
+    function recordAnswer(correct: boolean) {
+      const sk = (progress.skills[item.theme] ??= { tried: 0, firstTry: 0 });
+      sk.tried += 1;
+      if (correct) sk.firstTry += 1;
+      const today = localDate();
+      const i = progress.cards.findIndex((c) => c.itemId === item.id);
+      const existing = i >= 0 ? progress.cards[i] : null;
+      if (!correct || ctx.isReview || existing) {
+        const next = scheduleAfterAnswer(existing, item.id, lessonIdOf(item), correct, today);
+        if (i >= 0) progress.cards.splice(i, 1);
+        if (next) progress.cards.push(next);
+      }
+    }
+  }
+
+  function lessonIdOf(item: PracticeItem) {
+    return ctx.isReview ? item.id.split(":")[0] : lesson.id;
+  }
+
+  // ---------- Закрепление ----------
+  function renderDrill() {
+    const { boardEl, panel } = frame();
+    const d = lesson.drills[s.drillIndex];
+    const me = d.fen.split(" ")[1] as "w" | "b";
+    const g = new Chess(d.fen);
+    let myMoves = 0;
+    let busy = false;
+    let startEval: number | null = null;
+    if (d.goal === "keep")
+      getEngine()
+        .evaluate(d.fen, { depth: 12 })
+        .then((ev) => {
+          if (startEval === null) startEval = ev.mate !== undefined ? (ev.mate > 0 ? 10000 : -10000) : (ev.cp ?? 0);
+        });
+
+    panel.append(h("div", "task", `Закрепление${lesson.drills.length > 1 ? ` ${s.drillIndex + 1} из ${lesson.drills.length}` : ""} · играешь ${me === "w" ? "белыми" : "чёрными"} против движка`));
+    panel.append(h("div", "idea", richText(d.brief)));
+    const status = h("div", "feedback");
+    status.textContent = "Твой ход.";
+    panel.append(status);
+    const actions = h("div", "actions");
+    const restart = h("button", "ghost", "Начать заново");
+    restart.onclick = () => render();
+    actions.append(restart);
+    panel.append(actions);
+
+    const done = async (ok: boolean, text: string) => {
+      status.className = `feedback ${ok ? "good" : "bad"}`;
+      status.innerHTML = text;
+      board!.setPosition(g.fen(), undefined, false);
+      s = finishDrill(s, lesson, ok);
+      await persist();
+      if (ok) {
+        const b = h("button", "primary", s.stage === "summary" ? "К итогу" : "Следующее закрепление");
+        b.onclick = () => render();
+        actions.replaceChildren(b);
+      }
+    };
+
+    board = createBoard(boardEl, {
+      fen: d.fen,
+      orientation: me === "w" ? "white" : "black",
+      onMove: async (mv) => {
+        if (busy) return;
+        busy = true;
+        g.move(uciToMove(mv));
+        myMoves += 1;
+        board!.setPosition(g.fen(), [mv.slice(0, 2), mv.slice(2, 4)], false);
+        if (await judge()) return;
+        status.className = "feedback";
+        status.textContent = "Движок думает…";
+        const reply = await getEngine().bestMove(g.fen(), { movetimeMs: 700, skill: d.engineSkill });
+        g.move(uciToMove(reply));
+        board!.setPosition(g.fen(), [reply.slice(0, 2), reply.slice(2, 4)]);
+        if (await judge()) return;
+        status.textContent = `Твой ход. Ходов сделано: ${myMoves} из ${d.maxMoves}.`;
+        busy = false;
+      },
+    });
+    board.setPosition(d.fen);
+
+    async function judge(): Promise<boolean> {
+      if (g.isCheckmate()) {
+        const iWon = g.turn() !== me;
+        if (iWon) await done(true, "<b>Мат.</b> Закрепление выполнено.");
+        else await done(false, "<b>Тебе мат.</b> Попробуй ещё раз.");
+        return true;
+      }
+      if (g.isDraw() || g.isStalemate()) {
+        if (d.goal === "draw") await done(true, "<b>Ничья.</b> Удержал — закрепление выполнено.");
+        else await done(false, `<b>Ничья${g.isStalemate() ? " (пат)" : ""}.</b> Здесь нужна победа. Попробуй ещё раз.`);
+        return true;
+      }
+      if (g.turn() !== me) return false; // оцениваем после хода соперника
+      if (d.goal === "draw" && myMoves >= d.maxMoves) {
+        await done(true, `<b>Продержался ${d.maxMoves} ходов.</b> Закрепление выполнено.`);
+        return true;
+      }
+      const ev = await getEngine().evaluate(g.fen(), { depth: 12 });
+      const pov = ev.mate !== undefined ? (ev.mate > 0 ? 10000 : -10000) : (ev.cp ?? 0);
+      if (d.goal === "keep") {
+        if (startEval === null) startEval = pov;
+        if (pov < startEval - 150) {
+          await done(false, "<b>Материал ушёл.</b> Оценка упала больше чем на полторы пешки. Последний ход движка подсвечен на доске — посмотри, что он забрал и почему это висело, и начни заново.");
+          return true;
+        }
+        if (myMoves >= d.maxMoves) {
+          await done(true, `<b>${d.maxMoves} ходов без потерь.</b> Закрепление выполнено.`);
+          return true;
+        }
+        return false;
+      }
+      if (d.goal !== "draw" && ev.mate !== undefined && ev.mate > 0 && ev.mate <= 3) {
+        await done(true, `<b>Мат в ${ev.mate} неизбежен.</b> Дальше дело техники — закрепление выполнено.`);
+        return true;
+      }
+      if (d.goal !== "draw" && pov < 150) {
+        await done(false, "<b>Перевес упущен.</b> Оценка движка уже меньше +1.5. Начни заново и вспомни правило урока.");
+        return true;
+      }
+      if (d.goal === "draw" && pov < -300) {
+        await done(false, "<b>Позиция проиграна.</b> Начни заново.");
+        return true;
+      }
+      if (d.goal !== "draw" && myMoves >= d.maxMoves) {
+        await done(false, `<b>${d.maxMoves} ходов прошло, а мата нет.</b> Попробуй быстрее.`);
+        return true;
+      }
+      return false;
+    }
+  }
+
+  // ---------- Итог ----------
+  function renderSummary() {
+    const { boardEl, panel } = frame();
+    boardEl.remove();
+    const sm = summary(s, lesson);
+    if (!ctx.isReview) {
+      const rec = (progress.lessons[lesson.id] ??= { status: "new", bestScore: "", updatedAt: "" });
+      if (lesson.kind === "test" || sm.passed) rec.status = "passed";
+      else if (rec.status !== "passed") rec.status = "repeat";
+      rec.bestScore = `${sm.firstTryCorrect} из ${sm.total}`;
+      rec.updatedAt = new Date().toISOString();
+      progress.session = undefined;
+    }
+    markStudyDay(progress, localDate());
+    saveProgress(progress);
+
+    panel.append(h("h1", "title", ctx.isReview ? "Повторение закончено" : lesson.title));
+    panel.append(h("div", "score", `${sm.firstTryCorrect} <small>из ${sm.total} с первой попытки</small>`));
+    let verdict: string;
+    if (ctx.isReview) verdict = "Ошибки вернутся завтра, верные — через больший интервал.";
+    else if (lesson.kind === "test") verdict = "Карта навыков на главной заполнена по этому тесту.";
+    else if (sm.passed) verdict = "Урок пройден.";
+    else if (!sm.drillsDone) verdict = "Закрепление не получилось — это нормально с первого раза. Урок помечен «повторить»: вернись к нему завтра, на свежую голову обычно щёлкает.";
+    else verdict = "Для зачёта нужно 80% с первой попытки. С первого прохода не вышло — это нормально: урок помечен «повторить», вернись к нему завтра. Во второй раз обычно щёлкает.";
+    panel.append(h("p", "verdict", verdict));
+    if (sm.toReview.length && !ctx.isReview)
+      panel.append(h("p", "", `В повторение ушло позиций: ${sm.toReview.length}. Они вернутся завтра.`));
+    const b = h("button", "primary", "На главную");
+    b.onclick = () => ctx.onExit();
+    const act = h("div", "actions");
+    act.append(b);
+    panel.append(act);
+  }
+
+  persist();
+  render();
+}

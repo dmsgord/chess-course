@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+.superpowers/
+data/games.pgn
+data/moves.jsonl
+data/puzzles/
+e2e/screens/
+*.pyc
+__pycache__/
+data/own_candidates.json
+data/up_material_mistakes.json
+data/kingpawn.json
+data/work/
+docs/
+data/player.txt
