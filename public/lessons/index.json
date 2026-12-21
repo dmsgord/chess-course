@@ -33,7 +33,7 @@
   "blockTitle": "Не отдавать даром",
   "title": "Что задумал соперник",
   "file": "L04.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L05",
