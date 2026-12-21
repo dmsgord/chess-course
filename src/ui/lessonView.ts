@@ -157,19 +157,7 @@ export function openLesson(ctx: Ctx) {
     }
     panel.append(h("h1", "title", lesson.title));
     if (lesson.goal) panel.append(h("div", "goal", `<span class="label">Цель урока</span>${lesson.goal}`));
-    panel.append(h("div", "why", `<b>Зачем.</b> ${lesson.why}`));
-    // Опора на прежнее: что уже знаешь + как эта тема шла у тебя до сих пор (тест, задачи).
-    const mainTheme = lesson.practice[0]?.theme;
-    const sk = mainTheme ? progress.skills[mainTheme] : undefined;
-    if (lesson.recall || (sk && sk.tried > 0))
-      panel.append(
-        h(
-          "div",
-          "recall",
-          `<b>Ты уже знаешь.</b> ${lesson.recall ?? ""}` +
-            (sk && sk.tried > 0 ? ` <span class="recall-stat">По этой теме у тебя пока ${sk.firstTry} из ${sk.tried} с первой попытки.</span>` : ""),
-        ),
-      );
+    // Вступление — только цель, объяснение, правило: без перегруза (теория когнитивной нагрузки).
     panel.append(h("div", "idea", richText(lesson.idea)));
     if (lesson.altIdea) {
       const alt = h("div", "alt-idea", `<span class="label">Другими словами</span>` + richText(lesson.altIdea));
