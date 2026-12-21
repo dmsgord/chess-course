@@ -373,27 +373,27 @@
   "number": 42,
   "block": "H",
   "blockTitle": "Эндшпиль",
-  "title": "Позиция Филидора",
+  "title": "Ладейный эндшпиль: позиция Филидора",
   "file": "L42.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L43",
   "number": 43,
   "block": "H",
   "blockTitle": "Эндшпиль",
-  "title": "Позиция Лусены",
+  "title": "Ладейный эндшпиль: позиция Лусены",
   "file": "L43.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L44",
   "number": 44,
   "block": "H",
   "blockTitle": "Эндшпиль",
-  "title": "Ферзь и лёгкие фигуры против пешек",
+  "title": "Ферзь против пешки",
   "file": "L44.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L45",
