@@ -104,9 +104,9 @@ export function renderHome(o: {
       o.openLesson(o.index.find((e) => e.available)!.id);
     };
     card.append(go);
+    // Остальная главная показывается под карточкой: на втором устройстве сразу видна синхронизация.
+    card.append(h("p", "onboard-sync", "Уже занимался на другом устройстве? Подключи синхронизацию внизу страницы — прогресс подтянется."));
     wrap.append(card);
-    o.root.append(wrap);
-    return;
   }
 
   // Следующее действие
@@ -136,7 +136,7 @@ export function renderHome(o: {
   } else {
     hero.append(h("div", "hero-title", "Все доступные уроки пройдены"), h("p", "", "Новые блоки появятся после проверки пилота."));
   }
-  wrap.append(hero);
+  if (localStorage.getItem("onboarded")) wrap.append(hero); // до онбординга главная кнопка — на карточке
 
   // Навыки
   const skills = Object.entries(o.progress.skills).filter(([, v]) => v.tried > 0);

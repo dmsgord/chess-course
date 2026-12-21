@@ -171,3 +171,4 @@ html, body { overflow-x: hidden; }
 .memo li { margin: 5px 0; }
 .memo-l { color: #9a8a78; font-size: 13px; white-space: nowrap; }
 .build { color: #9a8a78; font-size: 12px; text-align: center; margin: 16px 0 8px; }
+.onboard-sync { font-size: 14px; color: #6b5a48; margin-top: 12px; }
