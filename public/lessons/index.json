@@ -186,7 +186,7 @@
   "blockTitle": "Дебюты",
   "title": "Три задачи дебюта",
   "file": "L21.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L22",
@@ -204,7 +204,7 @@
   "blockTitle": "Дебюты",
   "title": "Развитие и рокировка",
   "file": "L23.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L24",
@@ -229,9 +229,9 @@
   "number": 26,
   "block": "E",
   "blockTitle": "Дебюты",
-  "title": "Почему 1.a3 перестанет работать",
+  "title": "1.a3 и 1…a6: что говорят твои партии",
   "file": "L26.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L27",
