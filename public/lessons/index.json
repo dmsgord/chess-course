@@ -105,7 +105,7 @@
   "blockTitle": "Тактика",
   "title": "Промежуточный ход",
   "file": "L12.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L13",
