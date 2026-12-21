@@ -39,6 +39,8 @@ export interface Lesson {
   why: string;
   /** Чему научишься: результат урока одной фразой (Ганье: сообщить цель). */
   goal?: string;
+  /** Опора на прежнее (Ганье-3, Меррилл-активация): что ученик уже знает и как это связано с уроком. */
+  recall?: string;
   idea: string;
   rule?: string;
   illustrations: Illustration[];

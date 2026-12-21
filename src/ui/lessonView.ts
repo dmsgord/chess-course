@@ -5,6 +5,7 @@ import { checkMove } from "../lesson/check";
 import { answer, finishDrill, skipItem, startSession, summary, type SessionSnapshot } from "../lesson/session";
 import { createBoard, type BoardApi } from "./board";
 import { getEngine } from "../engine/engine";
+import { THEMES } from "./home";
 import type { Progress } from "../progress/store";
 import { saveProgress, markStudyDay } from "../progress/store";
 import { localDate, scheduleAfterAnswer } from "../progress/srs";
@@ -122,8 +123,20 @@ export function openLesson(ctx: Ctx) {
       }
     }
     panel.append(h("h1", "title", lesson.title));
-    if (lesson.goal) panel.append(h("div", "goal", `<b>После урока ты будешь</b> ${lesson.goal}`));
+    if (lesson.goal) panel.append(h("div", "goal", `<span class="label">Цель урока</span>${lesson.goal}`));
     panel.append(h("div", "why", `<b>Зачем.</b> ${lesson.why}`));
+    // Опора на прежнее: что уже знаешь + как эта тема шла у тебя до сих пор (тест, задачи).
+    const mainTheme = lesson.practice[0]?.theme;
+    const sk = mainTheme ? progress.skills[mainTheme] : undefined;
+    if (lesson.recall || (sk && sk.tried > 0))
+      panel.append(
+        h(
+          "div",
+          "recall",
+          `<b>Ты уже знаешь.</b> ${lesson.recall ?? ""}` +
+            (sk && sk.tried > 0 ? ` <span class="recall-stat">По этой теме у тебя пока ${sk.firstTry} из ${sk.tried} с первой попытки.</span>` : ""),
+        ),
+      );
     panel.append(h("div", "idea", richText(lesson.idea)));
     if (lesson.rule) panel.append(h("div", "rule", `<span class="label">Правило урока</span>${richText(lesson.rule)}`));
     const go = h("button", "primary", `К задачам · ${lesson.practice.length}`);
@@ -480,11 +493,28 @@ export function openLesson(ctx: Ctx) {
     panel.append(h("div", "score", `${sm.firstTryCorrect} <small>из ${sm.total} с первой попытки</small>`));
     let verdict: string;
     if (ctx.isReview) verdict = "Ошибки вернутся завтра, верные — через больший интервал.";
-    else if (lesson.kind === "test") verdict = "Карта навыков на главной заполнена по этому тесту.";
+    else if (lesson.kind === "test") verdict = "Это не оценка, а карта: что уже работает и где копать. Она же сохранена на главной.";
     else if (sm.passed) verdict = "Урок пройден.";
     else if (!sm.drillsDone) verdict = "Закрепление не получилось — это нормально с первого раза. Урок помечен «повторить»: вернись к нему завтра, на свежую голову обычно щёлкает.";
     else verdict = "Для зачёта нужно 80% с первой попытки. С первого прохода не вышло — это нормально: урок помечен «повторить», вернись к нему завтра. Во второй раз обычно щёлкает.";
     panel.append(h("p", "verdict", verdict));
+    // Backward Design / Ганье-8: достигнута ли заявленная цель.
+    if (lesson.goal && !ctx.isReview && lesson.kind !== "test")
+      panel.append(h("div", `goal ${sm.passed ? "goal-ok" : "goal-no"}`, `<span class="label">Цель урока — ${sm.passed ? "достигнута" : "пока нет"}</span>${lesson.goal}`));
+    // Входной тест — диагностика: по каждой теме результат и куда смотреть.
+    if (lesson.kind === "test" && !ctx.isReview) {
+      const rows = new Map<string, { ok: number; n: number; lesson: string }>();
+      for (const it of lesson.practice) {
+        const r = rows.get(it.theme) ?? { ok: 0, n: 0, lesson: /уроке (\d+)/.exec(it.explanation)?.[1] ?? "" };
+        r.n += 1;
+        if (s.firstTry[it.id] !== false) r.ok += 1;
+        rows.set(it.theme, r);
+      }
+      const tbl = h("div", "test-map");
+      for (const [t, r] of [...rows].sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n))
+        tbl.append(h("div", `test-row ${r.ok === r.n ? "ok" : r.ok === 0 ? "no" : "mid"}`, `<span>${THEMES[t] ?? t}</span><span>${r.ok} из ${r.n}</span><span>${r.lesson ? `урок ${r.lesson}` : ""}</span>`));
+      panel.append(h("p", "", "Сверху — темы, где сейчас слабее всего. Уроки идут по порядку, но на эти обрати особое внимание."), tbl);
+    }
     if (sm.toReview.length && !ctx.isReview)
       panel.append(h("p", "", `В повторение ушло позиций: ${sm.toReview.length}. Они вернутся завтра.`));
     const b = h("button", "primary", "На главную");
