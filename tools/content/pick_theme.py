@@ -31,8 +31,8 @@ for k in range(0, len(args), 2):
     lo, hi = map(int, args[k].split("-"))
     n = int(args[k + 1])
     got = 0
-    for p in select(theme, rating=(lo, hi), n=80, max_line=4):
-        if p["id"] in used:
+    for p in select(theme, rating=(lo, hi), n=200, max_line=int(os.environ.get("MAXLINE", 4))):
+        if p["id"] in used or len(p["line"]) < int(os.environ.get("MINLINE", 1)):
             continue
         if os.environ.get("TO"):  # первый ход — на одно из полей (например TO=h7,h2)
             if p["line"][0][2:4] not in os.environ["TO"].split(","):

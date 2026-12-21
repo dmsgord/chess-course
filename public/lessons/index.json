@@ -132,7 +132,7 @@
   "blockTitle": "Счёт вариантов",
   "title": "Ходы-кандидаты",
   "file": "L15.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L16",
