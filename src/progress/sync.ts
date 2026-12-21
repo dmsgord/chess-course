@@ -67,10 +67,16 @@ export function setSyncToken(t: string | null) {
 }
 
 async function gh(path: string, token: string, init: RequestInit = {}) {
-  const r = await fetch(API + path, {
-    ...init,
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(init.headers ?? {}) },
-  });
+  let r: Response;
+  try {
+    r = await fetch(API + path, {
+      ...init,
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(init.headers ?? {}) },
+    });
+  } catch {
+    // Сеть не пустила запрос до api.github.com: нет интернета, VPN, блокировщик рекламы.
+    throw new Error("Нет связи с GitHub (api.github.com). Проверь интернет; если включён VPN или блокировщик рекламы — попробуй без него или с ним.");
+  }
   if (r.status === 401) throw new Error("Токен не подходит: проверь, что он действует и у него есть право gist.");
   if (!r.ok) throw new Error(`GitHub ответил ${r.status}`);
   return r.json();
