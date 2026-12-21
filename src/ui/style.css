@@ -159,3 +159,8 @@ html, body { overflow-x: hidden; }
 .test-row { display: grid; grid-template-columns: 1fr auto 70px; gap: 12px; padding: 7px 10px; border-bottom: 1px solid #e6d9c6; }
 .test-row.ok span:nth-child(2) { color: #4f7a35; } .test-row.no span:nth-child(2) { color: #a33; } .test-row.mid span:nth-child(2) { color: #b07a2a; }
 .test-row span:last-child { color: #7a6a5a; text-align: right; }
+.alt-idea { margin: 8px 0 12px; padding: 10px 12px; background: #eef1f6; border-radius: 10px; line-height: 1.55; }
+.alt-idea .label { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #4d5f7a; margin-bottom: 4px; }
+.why-q { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.why-opt { text-align: left; padding: 9px 12px; border: 1px solid #cdbba5; border-radius: 8px; background: #fffaf3; font: inherit; cursor: pointer; }
+.why-opt.right { border-color: #6a8f4e; background: #eef3e6; } .why-opt.wrong { border-color: #c0603e; background: #f8e9e2; }

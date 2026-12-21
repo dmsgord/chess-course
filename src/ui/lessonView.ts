@@ -90,10 +90,43 @@ export function openLesson(ctx: Ctx) {
   function render() {
     board?.destroy();
     board = null;
+    if (s.stage === "intro" && lesson.tryFirst && !triedFirst) return renderTryFirst();
     if (s.stage === "intro") return renderIntro();
     if (s.stage === "practice") return renderPractice();
     if (s.stage === "drill") return renderDrill();
     return renderSummary();
+  }
+
+  // ---------- Попробуй сам (до объяснения) ----------
+  let triedFirst = false;
+  function renderTryFirst() {
+    const t = lesson.tryFirst!;
+    const { boardEl, panel } = frame();
+    panel.append(h("h1", "title", lesson.title));
+    panel.append(h("div", "item-prompt", "<b>Попробуй сам — до объяснения.</b> Не в зачёт: не выйдет — нормально, сразу после разберём."));
+    panel.append(h("div", "item-goal", t.prompt));
+    const fb = h("div", "feedback");
+    const actions = h("div", "actions");
+    const toIntro = h("button", "primary", "К объяснению");
+    toIntro.onclick = () => {
+      triedFirst = true;
+      render();
+    };
+    const reveal = (ok: boolean, played?: Uci) => {
+      board!.setPosition(t.fen, undefined, false);
+      board!.showArrows([[t.accepted[0].slice(0, 2), t.accepted[0].slice(2, 4), "green"]]);
+      fb.className = `feedback ${ok ? "good" : "hint"}`;
+      fb.innerHTML =
+        (ok ? "<b>Нашёл.</b> " : played ? `Ты сыграл ${san(t.fen, played)}. Здесь работает ${san(t.fen, t.accepted[0])} — зелёная стрелка. ` : `Здесь работает ${san(t.fen, t.accepted[0])} — зелёная стрелка. `) +
+        richText(t.reveal);
+      actions.replaceChildren(toIntro);
+    };
+    const dunno = h("button", "ghost", "Не вижу — покажи");
+    dunno.onclick = () => reveal(false);
+    actions.append(dunno);
+    panel.append(fb, actions);
+    board = createBoard(boardEl, { fen: t.fen, orientation: orient(t.fen), onMove: (mv) => reveal(t.accepted.includes(mv), mv) });
+    board.setPosition(t.fen);
   }
 
   // ---------- Идея ----------
@@ -138,6 +171,16 @@ export function openLesson(ctx: Ctx) {
         ),
       );
     panel.append(h("div", "idea", richText(lesson.idea)));
+    if (lesson.altIdea) {
+      const alt = h("div", "alt-idea", `<span class="label">Другими словами</span>` + richText(lesson.altIdea));
+      alt.hidden = true;
+      const btn = h("button", "link", "Объясни иначе");
+      btn.onclick = () => {
+        alt.hidden = !alt.hidden;
+        btn.textContent = alt.hidden ? "Объясни иначе" : "Скрыть";
+      };
+      panel.append(btn, alt);
+    }
     if (lesson.rule) panel.append(h("div", "rule", `<span class="label">Правило урока</span>${richText(lesson.rule)}`));
     const go = h("button", "primary", `К задачам · ${lesson.practice.length}`);
     go.onclick = async () => {
@@ -163,7 +206,7 @@ export function openLesson(ctx: Ctx) {
     for (let i = 0; i < s.playerMoveIndex * 2; i++) g.move(uciToMove(item.line[i]));
     let fen = g.fen();
     const n = lesson.practice.length;
-    const demo = lesson.kind !== "test" && !ctx.isReview && s.itemIndex === 0;
+    const demo = lesson.kind !== "test" && !ctx.isReview && s.itemIndex === 0 && !lesson.tryFirst;
 
     panel.append(h("div", "task", `Позиция ${s.itemIndex + 1} из ${n} · ход ${sideToMove(item.fen)}`));
     if (lesson.kind === "test" && !ctx.isReview && s.itemIndex === 0 && lesson.why) panel.append(h("div", "item-prompt", lesson.why));
@@ -322,8 +365,23 @@ export function openLesson(ctx: Ctx) {
         s = r.s;
         await persist();
         fb.className = "feedback good";
-        fb.innerHTML = `<b>${res === "best" ? "Верно" : "Тоже годится"}.</b>` + richText(item.explanation);
+        fb.innerHTML = `<b>${res === "best" ? "Верно" : "Тоже годится"}.</b>`;
         actions.replaceChildren(nextBtn());
+        // Self-explanation: сначала ученик сам называет, почему ход работает, потом читает объяснение.
+        if (item.why && !demo) {
+          const q = h("div", "why-q", "<b>Почему это работает?</b>");
+          item.why.options.forEach((o, i) => {
+            const b = h("button", "why-opt", o);
+            b.onclick = () => {
+              q.querySelectorAll("button").forEach((x) => ((x as HTMLButtonElement).disabled = true));
+              b.classList.add(i === item.why!.correct ? "right" : "wrong");
+              (q.querySelectorAll("button")[item.why!.correct] as HTMLElement).classList.add("right");
+              fb.innerHTML += richText(item.explanation);
+            };
+            q.append(b);
+          });
+          fb.append(q);
+        } else fb.innerHTML += richText(item.explanation);
       },
     });
     board.setPosition(fen);

@@ -8,8 +8,23 @@ export interface Illustration {
   caption: string;
 }
 
+/** Вопрос «почему это работает?» после верного хода (self-explanation), не в зачёт. */
+export interface WhyQuestion {
+  options: string[];
+  correct: number;
+}
+
+/** «Попробуй сам» до объяснения (productive failure), не в зачёт. */
+export interface TryFirst {
+  fen: string;
+  accepted: Uci[];
+  prompt: string;
+  reveal: string;
+}
+
 export interface PracticeItem {
   id: string;
+  why?: WhyQuestion;
   fen: string;
   theme: string;
   purpose: string; // что именно тренирует эта позиция
@@ -41,6 +56,9 @@ export interface Lesson {
   goal?: string;
   /** Опора на прежнее (Ганье-3, Меррилл-активация): что ученик уже знает и как это связано с уроком. */
   recall?: string;
+  /** Второе объяснение другими словами: образ, сравнение, другой угол. */
+  altIdea?: string;
+  tryFirst?: TryFirst;
   idea: string;
   rule?: string;
   illustrations: Illustration[];
