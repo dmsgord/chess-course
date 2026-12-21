@@ -42,7 +42,7 @@
   "blockTitle": "Не отдавать даром",
   "title": "Ловим подарки",
   "file": "L05.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L06",

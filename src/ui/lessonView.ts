@@ -415,7 +415,7 @@ export function openLesson(ctx: Ctx) {
     let myMoves = 0;
     let busy = false;
     let startEval: number | null = null;
-    if (d.goal === "keep")
+    if (d.goal === "keep" || d.goal === "gain")
       getEngine()
         .evaluate(d.fen, { depth: 12 })
         .then((ev) => {
@@ -487,6 +487,23 @@ export function openLesson(ctx: Ctx) {
       }
       const ev = await getEngine().evaluate(g.fen(), { depth: 12 });
       const pov = ev.mate !== undefined ? (ev.mate > 0 ? 10000 : -10000) : (ev.cp ?? 0);
+      if (d.goal === "gain") {
+        // Ловим подарки: слабый движок ошибается; засчитано, когда ты забрал материал (оценка +2.5 от старта).
+        if (startEval === null) startEval = pov;
+        if (pov >= startEval + 250) {
+          await done(true, "<b>Подарок пойман.</b> Ты забрал то, что движок оставил под боем. Закрепление выполнено.");
+          return true;
+        }
+        if (pov < startEval - 150) {
+          await done(false, "<b>Подарок сделал ты.</b> Оценка упала больше чем на полторы пешки — последний ход движка подсвечен. Начни заново.");
+          return true;
+        }
+        if (myMoves >= d.maxMoves) {
+          await done(false, `<b>${d.maxMoves} ходов, а подарок не пойман.</b> Скорее всего, он был — проверяй поля своих коней после каждого хода движка. Начни заново.`);
+          return true;
+        }
+        return false;
+      }
       if (d.goal === "keep") {
         if (startEval === null) startEval = pov;
         if (pov < startEval - 150) {
