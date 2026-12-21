@@ -37,6 +37,8 @@ export interface Lesson {
   kind?: "lesson" | "test";
   title: string;
   why: string;
+  /** Чему научишься: результат урока одной фразой (Ганье: сообщить цель). */
+  goal?: string;
   idea: string;
   rule?: string;
   illustrations: Illustration[];

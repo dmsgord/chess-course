@@ -19,7 +19,7 @@ const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", html = ""): 
 const FIG: Record<string, string> = { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘" };
 /** Qxh8 → ♕xh8: фигурки читаются быстрее английских букв. */
 export function figurines(t: string): string {
-  return t.replace(/\b([KQRBN])([a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)/g, (_, p: string, rest: string) => FIG[p] + "\uFE0E" + rest);
+  return t.replace(/\b([KQRBN])([a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)/g, (_, p: string, rest: string) => `<span class="fig">${FIG[p]}\uFE0E</span>` + rest);
 }
 
 /** Простая разметка текста урока: абзацы через пустую строку, **жирный**, фигурки в ходах. */
@@ -122,6 +122,7 @@ export function openLesson(ctx: Ctx) {
       }
     }
     panel.append(h("h1", "title", lesson.title));
+    if (lesson.goal) panel.append(h("div", "goal", `<b>После урока ты будешь</b> ${lesson.goal}`));
     panel.append(h("div", "why", `<b>Зачем.</b> ${lesson.why}`));
     panel.append(h("div", "idea", richText(lesson.idea)));
     if (lesson.rule) panel.append(h("div", "rule", `<span class="label">Правило урока</span>${richText(lesson.rule)}`));
@@ -149,6 +150,7 @@ export function openLesson(ctx: Ctx) {
     for (let i = 0; i < s.playerMoveIndex * 2; i++) g.move(uciToMove(item.line[i]));
     let fen = g.fen();
     const n = lesson.practice.length;
+    const demo = lesson.kind !== "test" && !ctx.isReview && s.itemIndex === 0;
 
     panel.append(h("div", "task", `Позиция ${s.itemIndex + 1} из ${n} · ход ${sideToMove(item.fen)}`));
     if (lesson.kind === "test" && !ctx.isReview && s.itemIndex === 0 && lesson.why) panel.append(h("div", "item-prompt", lesson.why));
@@ -230,11 +232,38 @@ export function openLesson(ctx: Ctx) {
           const r = answer(s, lesson, res);
           s = r.s;
           await persist();
-          board!.setPosition(fen);
           if (r.feedback === "hint") {
+            // Обратная связь по делу: показываем, чем соперник отвечает на неверный ход (движок), потом подсказка.
+            const after = new Chess(fen);
+            after.move(uciToMove(mv));
+            board!.setPosition(after.fen(), [mv.slice(0, 2), mv.slice(2, 4)], false);
             fb.className = "feedback hint";
-            fb.innerHTML = `<b>Не то.</b>` + richText(item.hint);
+            fb.innerHTML = `<b>Не то.</b> Смотрю, что ответит соперник…`;
+            const prev = [...actions.children];
+            const retry = h("button", "primary", "Попробовать снова");
+            let retried = false;
+            retry.onclick = () => {
+              retried = true;
+              board!.setPosition(fen);
+              actions.replaceChildren(...prev);
+              fb.innerHTML = `<b>Подсказка.</b>` + richText(item.hint);
+            };
+            actions.replaceChildren(retry);
+            if (after.isGameOver()) {
+              fb.innerHTML = `<b>Не то.</b> Попробуй ещё раз — с подсказкой.`;
+            } else {
+              try {
+                const rep = await getEngine().bestMove(after.fen(), { movetimeMs: 700, skill: 20 });
+                if (!retried) {
+                  board!.showArrows([[rep.slice(0, 2), rep.slice(2, 4), "red"]]);
+                  fb.innerHTML = `<b>Не то.</b> На ${san(fen, mv)} у соперника есть ответ ${san(after.fen(), rep)} — красная стрелка. Нажми «Попробовать снова», дам подсказку.`;
+                }
+              } catch {
+                if (!retried) fb.innerHTML = `<b>Не то.</b> Нажми «Попробовать снова», дам подсказку.`;
+              }
+            }
           } else {
+            board!.setPosition(fen);
             board!.setPosition(fen, undefined, false);
             board!.showArrows([[best.slice(0, 2), best.slice(2, 4)]]);
             fb.className = "feedback bad";
@@ -270,6 +299,7 @@ export function openLesson(ctx: Ctx) {
               fb.className = "feedback good";
               fb.innerHTML = `<b>Верно.</b> Соперник ответил ${san(before, reply)}. Твой ход.`;
             }
+            if (demo) showDemoStep();
           }, 450);
           return;
         }
@@ -284,8 +314,21 @@ export function openLesson(ctx: Ctx) {
       },
     });
     board.setPosition(fen);
+    if (demo) showDemoStep();
+
+    /** Разобранный пример (Меррилл: показать → дать сделать): стрелка на нужный ход и объяснение заранее. */
+    function showDemoStep() {
+      const mvNow = item.line[s.playerMoveIndex * 2];
+      board!.showArrows([[mvNow.slice(0, 2), mvNow.slice(2, 4), "green"]]);
+      fb.className = "feedback demo";
+      fb.innerHTML =
+        (s.playerMoveIndex === 0 ? `<b>Разбираем вместе.</b> Первую задачу решаем по стрелке, дальше — сам.` : `<b>Дальше по стрелке.</b>`) +
+        richText(item.explanation) +
+        `<p>Сыграй ход ${san(fen, mvNow)} — зелёная стрелка.</p>`;
+    }
 
     function recordAnswer(correct: boolean) {
+      if (demo) return; // разобранный пример не идёт в навыки и повторения
       const sk = (progress.skills[item.theme] ??= { tried: 0, firstTry: 0 });
       sk.tried += 1;
       if (correct) sk.firstTry += 1;

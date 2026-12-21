@@ -84,6 +84,31 @@ export function renderHome(o: {
   wrap.append(h("h1", "home-title", "Шахматы: курс"));
   wrap.append(h("p", "home-sub", "От 1500 до разряда. Урок в день, повторение — по ошибкам."));
 
+  // Первый запуск: как устроен курс и что делать (цель — до первого действия).
+  if (!localStorage.getItem("onboarded")) {
+    const card = h("section", "onboard");
+    card.append(
+      h("h2", "", "Как это работает"),
+      h(
+        "ol",
+        "",
+        "<li><b>Входной тест</b> — 24 позиции, минут 20. В каждой написано, что найти: мат или выигрыш фигуры. Ошибаться можно: тест покажет, какие темы уже работают.</li>" +
+          "<li><b>Уроки</b> — по одному в день, 15–20 минут. Короткое объяснение с примером, потом задачи на доске (первую разбираем вместе), в конце — доигрываешь позицию из своей партии против движка.</li>" +
+          "<li><b>Повторения</b> — позиции, где ты ошибся, вернутся через 1, 3, 7 и 21 день. Так навык остаётся.</li>",
+      ),
+      h("p", "", "Цель курса — играть на III разряд в очном турнире."),
+    );
+    const go = h("button", "primary", "Понятно, к тесту");
+    go.onclick = () => {
+      localStorage.setItem("onboarded", "1");
+      o.openLesson(o.index.find((e) => e.available)!.id);
+    };
+    card.append(go);
+    wrap.append(card);
+    o.root.append(wrap);
+    return;
+  }
+
   // Следующее действие
   const next = o.index.find((e) => e.available && o.progress.lessons[e.id]?.status !== "passed");
   const hero = h("div", "hero");
