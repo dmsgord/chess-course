@@ -267,7 +267,7 @@
   "blockTitle": "Ловушки",
   "title": "Ловушки: как они работают и мат на f7",
   "file": "L30.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L31",
@@ -276,7 +276,7 @@
   "blockTitle": "Ловушки",
   "title": "Ловушка Легаля и связанный конь",
   "file": "L31.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L32",
@@ -285,7 +285,7 @@
   "blockTitle": "Ловушки",
   "title": "Шах ферзём с вилкой: ловим незащищённые фигуры",
   "file": "L32.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L33",
@@ -294,7 +294,7 @@
   "blockTitle": "Ловушки",
   "title": "Ловушки у рокированного короля",
   "file": "L33.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L34",
