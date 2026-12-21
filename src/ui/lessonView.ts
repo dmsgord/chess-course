@@ -280,7 +280,7 @@ export function openLesson(ctx: Ctx) {
             board!.setPosition(fen, undefined, false);
             board!.showArrows([[best.slice(0, 2), best.slice(2, 4)]]);
             fb.className = "feedback bad";
-            fb.innerHTML = `<b>Правильно: ${san(fen, best)}.</b>` + richText(item.explanation);
+            fb.innerHTML = `Ты сыграл ${san(fen, mv)}. <b>Правильно: ${san(fen, best)}.</b>` + richText(item.explanation);
             recordAnswer(false);
             s = skipItem(s, lesson);
             await persist();
