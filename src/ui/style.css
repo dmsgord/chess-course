@@ -140,3 +140,5 @@ html, body { overflow-x: hidden; }
 .sync p { margin: 8px 0; line-height: 1.5; }
 .sync .sync-err { color: #a33; }
 .sync .sync-token { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 10px; border: 1px solid #cdbba5; border-radius: 8px; font: inherit; background: #fffaf3; }
+.item-goal { margin: 10px 0 4px; font-size: 17px; line-height: 1.45; }
+.item-howto { margin: 4px 0 8px; font-size: 14px; color: var(--muted, #7a6a5a); }

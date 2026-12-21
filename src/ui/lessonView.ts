@@ -152,7 +152,18 @@ export function openLesson(ctx: Ctx) {
 
     panel.append(h("div", "task", `Позиция ${s.itemIndex + 1} из ${n} · ход ${sideToMove(item.fen)}`));
     if (lesson.kind === "test" && !ctx.isReview && s.itemIndex === 0 && lesson.why) panel.append(h("div", "item-prompt", lesson.why));
-    if (item.prompt) panel.append(h("div", "item-prompt", item.prompt));
+    // Задача всегда написана явно: без неё непонятно, что делать на доске.
+    panel.append(
+      h(
+        "div",
+        "item-goal",
+        item.prompt ??
+          `<b>Найди лучший ход за ${sideToMove(item.fen)}.</b> ` +
+            (item.line.length > 1 ? "Это несколько ходов подряд: соперник ответит сам, потом снова твой ход." : ""),
+      ),
+    );
+    if (s.itemIndex === 0)
+      panel.append(h("div", "item-howto", "Ходи мышкой или пальцем: перетащи фигуру или нажми на неё, потом на поле. Не видишь ход — «Подсказка», потом «Показать ход»."));
     const dots = h("div", "dots");
     lesson.practice.forEach((it, i) => {
       const st = s.firstTry[it.id];
