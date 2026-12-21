@@ -96,7 +96,7 @@
   "blockTitle": "Тактика",
   "title": "Уничтожение защиты и перегрузка",
   "file": "L11.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L12",
