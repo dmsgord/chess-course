@@ -374,6 +374,7 @@ export function openLesson(ctx: Ctx) {
     });
     board.setPosition(fen);
     if (demo) showDemoStep();
+    else if (item.shownMove && s.playerMoveIndex === 0) board.showArrows([[item.shownMove.slice(0, 2), item.shownMove.slice(2, 4), "blue"]]);
 
     /** Разобранный пример (Меррилл: показать → дать сделать): стрелка на нужный ход и объяснение заранее. */
     function showDemoStep() {

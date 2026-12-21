@@ -24,6 +24,8 @@ export interface TryFirst {
 
 export interface PracticeItem {
   id: string;
+  /** Ход, который ученик сыграл в партии (синяя стрелка) — задача «проверь его и найди лучше». */
+  shownMove?: Uci;
   why?: WhyQuestion;
   fen: string;
   theme: string;
