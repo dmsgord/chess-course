@@ -114,7 +114,7 @@
   "blockTitle": "Тактика",
   "title": "Мат по последней горизонтали",
   "file": "L13.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L14",
