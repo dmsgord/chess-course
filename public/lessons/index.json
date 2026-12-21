@@ -357,16 +357,16 @@
   "blockTitle": "Эндшпиль",
   "title": "Активный король и квадрат пешки",
   "file": "L40.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L41",
   "number": 41,
   "block": "H",
   "blockTitle": "Эндшпиль",
-  "title": "Оппозиция",
+  "title": "Оппозиция и ключевые поля",
   "file": "L41.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L42",
