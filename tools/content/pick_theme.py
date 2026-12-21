@@ -4,6 +4,7 @@ python pick_theme.py <тема> <out.json> <lo-hi> <n> [<lo-hi> <n> ...]
 Исключает позиции, уже использованные в курсе (sourceRef во всех public/lessons/*.json).
 Каждую проверяет verify.py: первый ход единственный, принимаемые ходы по всей линии."""
 import glob
+import os
 import json
 import sys
 
@@ -31,7 +32,13 @@ for k in range(0, len(args), 2):
     n = int(args[k + 1])
     got = 0
     for p in select(theme, rating=(lo, hi), n=80, max_line=4):
-        if p["id"] in used or not V.is_unique(p["fen"], p["line"][0]):
+        if p["id"] in used:
+            continue
+        if os.environ.get("DISC"):  # первый ход — вскрытый шах: шах даёт не та фигура, что пошла
+            bb = chess.Board(p["fen"]); mv = chess.Move.from_uci(p["line"][0]); bb.push(mv)
+            if not bb.is_check() or set(bb.checkers()) <= {mv.to_square}:
+                continue
+        if not V.is_unique(p["fen"], p["line"][0]):
             continue
         b = chess.Board(p["fen"])
         p["accepted"] = V.accepted_moves(p["fen"], p["line"])
