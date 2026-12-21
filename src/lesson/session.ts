@@ -76,6 +76,14 @@ export function finishDrill(s0: SessionSnapshot, l: Lesson, success: boolean): S
   return s;
 }
 
+/** Пропуск закрепления: идём дальше, закрепление не засчитано. */
+export function skipDrill(s0: SessionSnapshot, l: Lesson): SessionSnapshot {
+  const s = structuredClone(s0);
+  s.drillIndex += 1;
+  if (s.drillIndex >= l.drills.length) s.stage = "summary";
+  return s;
+}
+
 export function summary(s: SessionSnapshot, l: Lesson) {
   const total = l.practice.length;
   const firstTryCorrect = l.practice.filter((it) => s.firstTry[it.id] === true).length;

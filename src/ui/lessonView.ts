@@ -1,8 +1,8 @@
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 import type { Lesson, PracticeItem, Uci } from "../lesson/schema";
 import { uciToMove } from "../lesson/schema";
 import { checkMove } from "../lesson/check";
-import { answer, finishDrill, skipItem, startSession, summary, type SessionSnapshot } from "../lesson/session";
+import { answer, finishDrill, skipDrill, skipItem, startSession, summary, type SessionSnapshot } from "../lesson/session";
 import { createBoard, type BoardApi } from "./board";
 import { getEngine } from "../engine/engine";
 import { THEMES } from "./home";
@@ -366,21 +366,8 @@ export function openLesson(ctx: Ctx) {
         fb.innerHTML = `<b>${res === "best" ? "Верно" : "Тоже годится"}.</b>`;
         if (item.explainArrows) board!.showArrows(item.explainArrows);
         actions.replaceChildren(nextBtn());
-        // Self-explanation: сначала ученик сам называет, почему ход работает, потом читает объяснение.
-        if (item.why && !demo) {
-          const q = h("div", "why-q", "<b>Почему это работает?</b> <span class=\"muted\">Выбери ответ, потом появится разбор.</span>");
-          item.why.options.forEach((o, i) => {
-            const b = h("button", "why-opt", o);
-            b.onclick = () => {
-              q.querySelectorAll("button").forEach((x) => ((x as HTMLButtonElement).disabled = true));
-              b.classList.add(i === item.why!.correct ? "right" : "wrong");
-              (q.querySelectorAll("button")[item.why!.correct] as HTMLElement).classList.add("right");
-              fb.innerHTML += richText(item.explanation);
-            };
-            q.append(b);
-          });
-          fb.append(q);
-        } else fb.innerHTML += richText(item.explanation);
+        // Разбор сразу после хода (вопрос с вариантами убран по просьбе ученика: лишний клик, разбор не находили).
+        fb.innerHTML += richText(item.explanation);
       },
     });
     board.setPosition(fen);
@@ -427,6 +414,8 @@ export function openLesson(ctx: Ctx) {
     let myMoves = 0;
     let busy = false;
     let startEval: number | null = null;
+    /** Ходы ученика: позиция до хода, ход, ответ движка — для разбора после неудачи. */
+    const hist: { fen: string; mv: string; reply?: string }[] = [];
     if (d.goal === "keep" || d.goal === "gain")
       getEngine()
         .evaluate(d.fen, { depth: 12 })
@@ -435,14 +424,21 @@ export function openLesson(ctx: Ctx) {
         });
 
     panel.append(h("div", "task", `Закрепление${lesson.drills.length > 1 ? ` ${s.drillIndex + 1} из ${lesson.drills.length}` : ""} · играешь ${me === "w" ? "белыми" : "чёрными"} против движка`));
-    panel.append(h("div", "idea", richText(d.brief)));
+    panel.append(h("div", "idea drill-brief", richText(d.brief).replace(/(Зачем:|Что делать:|Засчитано:)/g, "<b>$1</b>")));
     const status = h("div", "feedback");
-    status.textContent = "Твой ход.";
+    status.textContent = `Твой ход. Ходов сделано: 0 из ${d.maxMoves}.`;
     panel.append(status);
     const actions = h("div", "actions");
     const restart = h("button", "ghost", "Начать заново");
     restart.onclick = () => render();
-    actions.append(restart);
+    const skip = h("button", "ghost", "Пропустить");
+    skip.title = "Пропустить закрепление, урок можно пройти и без него";
+    skip.onclick = async () => {
+      s = skipDrill(s, lesson);
+      await persist();
+      render();
+    };
+    actions.append(restart, skip);
     panel.append(actions);
 
     const done = async (ok: boolean, text: string) => {
@@ -451,6 +447,11 @@ export function openLesson(ctx: Ctx) {
       board!.setPosition(g.fen(), undefined, false);
       s = finishDrill(s, lesson, ok);
       await persist();
+      if (!ok && hist.length) {
+        const pm = h("div", "feedback hint", "Разбираю, где ушло…");
+        status.after(pm);
+        explainLoss(pm).catch(() => pm.remove());
+      }
       if (ok) {
         const b = h("button", "primary", s.stage === "summary" ? "К итогу" : "Следующее закрепление");
         b.onclick = () => render();
@@ -464,6 +465,7 @@ export function openLesson(ctx: Ctx) {
       onMove: async (mv) => {
         if (busy) return;
         busy = true;
+        hist.push({ fen: g.fen(), mv });
         g.move(uciToMove(mv));
         myMoves += 1;
         board!.setPosition(g.fen(), [mv.slice(0, 2), mv.slice(2, 4)], false);
@@ -471,6 +473,7 @@ export function openLesson(ctx: Ctx) {
         status.className = "feedback";
         status.textContent = "Движок думает…";
         const reply = await getEngine().bestMove(g.fen(), { movetimeMs: 700, skill: d.engineSkill });
+        hist[hist.length - 1].reply = reply;
         g.move(uciToMove(reply));
         board!.setPosition(g.fen(), [reply.slice(0, 2), reply.slice(2, 4)]);
         if (await judge()) return;
@@ -479,6 +482,50 @@ export function openLesson(ctx: Ctx) {
       },
     });
     board.setPosition(d.fen);
+
+    /** Разбор неудачи: какой ход ученика сильнее всего уронил оценку, что было лучше, чем наказал движок. */
+    async function explainLoss(box: HTMLElement) {
+      const eng = getEngine();
+      const val = (ev: { cp?: number; mate?: number }) => (ev.mate !== undefined ? (ev.mate > 0 ? 10000 : -10000) : (ev.cp ?? 0));
+      const NAMES: Record<string, string> = { p: "пешку", n: "коня", b: "слона", r: "ладью", q: "ферзя" };
+      let worst = { i: -1, drop: -Infinity };
+      for (let i = Math.max(0, hist.length - 4); i < hist.length; i++) {
+        const before = val(await eng.evaluate(hist[i].fen, { depth: 12 }));
+        const g1 = new Chess(hist[i].fen);
+        g1.move(uciToMove(hist[i].mv));
+        const after = g1.isCheckmate() ? 10000 : -val(await eng.evaluate(g1.fen(), { depth: 12 }));
+        if (before - after > worst.drop) worst = { i, drop: before - after };
+      }
+      const e = hist[worst.i];
+      const better = await eng.bestMove(e.fen, { movetimeMs: 1000, skill: 20 });
+      const g1 = new Chess(e.fen);
+      const mySan = g1.move(uciToMove(e.mv)).san;
+      let punish = "";
+      const arrows: [string, string, string][] = [
+        [e.mv.slice(0, 2), e.mv.slice(2, 4), "red"],
+        [better.slice(0, 2), better.slice(2, 4), "green"],
+      ];
+      if (e.reply) {
+        const r = g1.move(uciToMove(e.reply));
+        punish = r.captured ? ` Движок ответил ${r.san} и забрал ${NAMES[r.captured]} (синяя стрелка).` : ` Движок ответил ${r.san} (синяя стрелка).`;
+        // Почему висело: ушёл защитник или фигура встала под бой.
+        const from = e.mv.slice(0, 2) as Square, to = e.mv.slice(2, 4) as Square, hit = e.reply.slice(2, 4) as Square;
+        const PIECE: Record<string, string> = { p: "пешка", n: "конь", b: "слон", r: "ладья", q: "ферзь", k: "король" };
+        const moved = new Chess(e.fen).get(from);
+        if (r.captured && hit === to) punish += ` Ты поставил ${NAMES[moved!.type] ?? "фигуру"} на ${to}, а это поле бьёт соперник.`;
+        else if (r.captured && new Chess(e.fen).attackers(hit, me).includes(from))
+          punish += ` Твой ${PIECE[moved!.type]} с ${from} защищал ${hit} и ушёл.`;
+        arrows.push([e.reply.slice(0, 2), e.reply.slice(2, 4), "blue"]);
+      }
+      const betterSan = new Chess(e.fen).move(uciToMove(better)).san;
+      const moveNo = worst.i + 1;
+      board!.setPosition(e.fen, undefined, false);
+      board!.showArrows(arrows);
+      box.innerHTML =
+        `<b>Где ушло: твой ${moveNo}-й ход ${mySan}</b> (красная стрелка).${punish}` +
+        (betterSan !== mySan ? ` Лучше было ${betterSan} (зелёная стрелка).` : "") +
+        ` На доске позиция перед этим ходом. Посмотри, что после ${mySan} осталось без защиты или что ты не заметил в ходе соперника, потом начни заново.`;
+    }
 
     async function judge(): Promise<boolean> {
       if (g.isCheckmate()) {
@@ -507,7 +554,7 @@ export function openLesson(ctx: Ctx) {
           return true;
         }
         if (pov < startEval - 150) {
-          await done(false, "<b>Подарок сделал ты.</b> Оценка упала больше чем на полторы пешки. Последний ход движка подсвечен. Начни заново.");
+          await done(false, "<b>Подарок сделал ты.</b> Оценка упала больше чем на полторы пешки.");
           return true;
         }
         if (myMoves >= d.maxMoves) {
@@ -524,7 +571,7 @@ export function openLesson(ctx: Ctx) {
           return true;
         }
         if (pov < 150) {
-          await done(false, "<b>Перевес упущен.</b> Оценка меньше +1.5. Последний ход движка подсвечен: посмотри, какую контригру ты ему дал, и начни заново.");
+          await done(false, "<b>Перевес упущен.</b> Оценка меньше +1.5.");
           return true;
         }
         if (myMoves >= d.maxMoves) {
@@ -536,7 +583,7 @@ export function openLesson(ctx: Ctx) {
       if (d.goal === "keep") {
         if (startEval === null) startEval = pov;
         if (pov < startEval - 150) {
-          await done(false, "<b>Материал ушёл.</b> Оценка упала больше чем на полторы пешки. Последний ход движка подсвечен на доске: посмотри, что он забрал и почему это висело, и начни заново.");
+          await done(false, "<b>Материал ушёл.</b> Оценка упала больше чем на полторы пешки.");
           return true;
         }
         if (myMoves >= d.maxMoves) {

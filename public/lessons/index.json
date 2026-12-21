@@ -139,7 +139,7 @@
   "number": 16,
   "block": "C",
   "blockTitle": "Счёт вариантов",
-  "title": "Счёт вариантов на 3–4 хода",
+  "title": "Счёт вариантов на 3 или 4 хода",
   "file": "L16.json",
   "available": true
  },
