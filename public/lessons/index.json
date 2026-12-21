@@ -141,7 +141,7 @@
   "blockTitle": "Счёт вариантов",
   "title": "Счёт вариантов на 3–4 хода",
   "file": "L16.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L17",
