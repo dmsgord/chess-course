@@ -87,7 +87,7 @@
   "blockTitle": "Тактика",
   "title": "Отвлечение и завлечение",
   "file": "L10.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L11",
