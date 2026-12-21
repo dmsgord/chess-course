@@ -159,7 +159,7 @@
   "blockTitle": "Пешки и перевес",
   "title": "Пешка назад не ходит: когда двигать пешки",
   "file": "L18.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L19",
@@ -168,7 +168,7 @@
   "blockTitle": "Пешки и перевес",
   "title": "Как реализовать перевес",
   "file": "L19.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L20",
@@ -177,7 +177,7 @@
   "blockTitle": "Пешки и перевес",
   "title": "Переход в выигранный эндшпиль",
   "file": "L20.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L21",
