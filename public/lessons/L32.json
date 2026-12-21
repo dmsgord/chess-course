@@ -77,36 +77,6 @@
   },
   {
    "id": "L32:3",
-   "fen": "r3kb1r/ppq1pppp/2n2n2/1B6/6b1/3P1N2/PPPN1PPP/R1BQK2R b KQkq - 4 7",
-   "shownMove": "b1d2",
-   "theme": "traps",
-   "purpose": "размен и шах с вилкой на e5",
-   "source": "lichess",
-   "sourceRef": "SIOSc",
-   "line": [
-    "g4f3",
-    "d1f3",
-    "c7e5",
-    "d2e4",
-    "e5b5"
-   ],
-   "accepted": [
-    [
-     "g4f3"
-    ],
-    [
-     "c7e5"
-    ],
-    [
-     "e5b5"
-    ]
-   ],
-   "prompt": "Белые только что сыграли Nbd2 (синяя стрелка). Слон b5 у белых ничем не защищён. Чёрные выигрывают фигуру.",
-   "hint": "Разменяй коня f3. Какой шах ферзём потом нападает на слона b5?",
-   "explanation": "Bxf3 Qxf3, и Qe5+: шах по линии e и нападение на слона b5 по пятой горизонтали. Белые закрываются Ne4, и Qxb5."
-  },
-  {
-   "id": "L32:4",
    "fen": "r2qk2r/ppp1bppp/2n2n2/4p3/2B1P1b1/2N2N1P/PPPP2P1/R1BQ1RK1 b kq - 0 8",
    "shownMove": "h2h3",
    "theme": "traps",
