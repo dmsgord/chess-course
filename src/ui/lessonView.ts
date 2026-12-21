@@ -438,7 +438,38 @@ export function openLesson(ctx: Ctx) {
       await persist();
       render();
     };
-    actions.append(restart, skip);
+    // Подсказка во время игры, по ступеням: сначала что висит, потом ход.
+    const hintBtn = h("button", "ghost", "Подсказка");
+    let hintStep = 0;
+    let hintFen = "";
+    hintBtn.onclick = async () => {
+      if (busy || g.turn() !== me) return;
+      if (hintFen !== g.fen()) { hintFen = g.fen(); hintStep = 0; }
+      const VAL: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+      const opp = me === "w" ? "b" : "w";
+      if (hintStep === 0) {
+        const danger: Square[] = [];
+        for (const row of g.board()) for (const x of row) {
+          if (!x || x.color !== me || x.type === "k") continue;
+          const att = g.attackers(x.square, opp);
+          if (!att.length) continue;
+          const cheapest = Math.min(...att.map((q) => VAL[g.get(q)!.type]));
+          if (!g.attackers(x.square, me).length || cheapest < VAL[x.type]) danger.push(x.square);
+        }
+        board!.showArrows(danger.map((q) => [q, q, "red"] as [string, string, string]));
+        status.className = "feedback hint";
+        status.textContent = danger.length
+          ? `Под угрозой: ${danger.join(", ")} (красные кружки). Нажми ещё раз, покажу ход.`
+          : "Сейчас ничего не висит. Проверь, что твой ход ничего не оставит без защиты. Нажми ещё раз, покажу ход.";
+        hintStep = 1;
+      } else {
+        const best = await getEngine().bestMove(g.fen(), { movetimeMs: 800, skill: 20 });
+        board!.showArrows([[best.slice(0, 2), best.slice(2, 4), "green"]]);
+        status.className = "feedback hint";
+        status.textContent = `Ход движка: ${new Chess(g.fen()).move(uciToMove(best)).san} (зелёная стрелка).`;
+      }
+    };
+    actions.append(hintBtn, restart, skip);
     panel.append(actions);
 
     const done = async (ok: boolean, text: string) => {
@@ -524,7 +555,21 @@ export function openLesson(ctx: Ctx) {
       box.innerHTML =
         `<b>Где ушло: твой ${moveNo}-й ход ${mySan}</b> (красная стрелка).${punish}` +
         (betterSan !== mySan ? ` Лучше было ${betterSan} (зелёная стрелка).` : "") +
-        ` На доске позиция перед этим ходом. Посмотри, что после ${mySan} осталось без защиты или что ты не заметил в ходе соперника, потом начни заново.`;
+        ` На доске позиция перед этим ходом. Посмотри, что после ${mySan} осталось без защиты или что ты не заметил в ходе соперника.`;
+      // Переигровка с места ошибки, а не с начала (как takeback в Play vs Coach / Game Review).
+      const again = h("button", "primary", "Переиграть с этого хода");
+      again.onclick = () => {
+        g.load(e.fen);
+        myMoves = worst.i;
+        hist.length = worst.i;
+        busy = false;
+        box.remove();
+        status.className = "feedback";
+        status.textContent = `Твой ход. Ходов сделано: ${myMoves} из ${d.maxMoves}.`;
+        board!.setPosition(e.fen);
+        actions.replaceChildren(hintBtn, restart, skip);
+      };
+      actions.replaceChildren(again, restart, skip);
     }
 
     async function judge(): Promise<boolean> {
