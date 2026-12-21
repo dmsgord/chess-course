@@ -6,6 +6,7 @@ npx vitest run
 npx vite build
 touch dist/.nojekyll
 cd dist
+rm -rf .git
 git init -q -b gh-pages
 git add -A
 git -c user.name="$(git -C .. config user.name)" -c user.email="$(git -C .. config user.email)" commit -q -m "Публикация $(date '+%Y-%m-%d %H:%M')"
