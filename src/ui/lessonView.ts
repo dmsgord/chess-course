@@ -506,6 +506,23 @@ export function openLesson(ctx: Ctx) {
         }
         return false;
       }
+      if (d.goal === "convert") {
+        // Реализация перевеса: засчитано, когда перевес вырос до +9 или фигур мало и перевес ≥ +4.
+        const pieces = g.board().flat().filter((x) => x && x.type !== "p" && x.type !== "k").length;
+        if (pov >= 900 || (pieces <= 4 && pov >= 400)) {
+          await done(true, "<b>Перевес реализован.</b> Фигуры разменяны или материала стало ещё больше — дальше дело техники. Закрепление выполнено.");
+          return true;
+        }
+        if (pov < 150) {
+          await done(false, "<b>Перевес упущен.</b> Оценка меньше +1.5. Последний ход движка подсвечен — посмотри, какую контригру ты ему дал, и начни заново.");
+          return true;
+        }
+        if (myMoves >= d.maxMoves) {
+          await done(false, `<b>${d.maxMoves} ходов, а перевес не вырос.</b> Меняй фигуры и не давай контригры. Начни заново.`);
+          return true;
+        }
+        return false;
+      }
       if (d.goal === "keep") {
         if (startEval === null) startEval = pov;
         if (pov < startEval - 150) {

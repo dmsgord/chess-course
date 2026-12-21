@@ -43,7 +43,7 @@ export interface PracticeItem {
 
 export interface Drill {
   fen: string;
-  goal: "mate" | "win" | "draw" | "keep" | "gain"; // gain — поймать подарок: оценка +2.5 от старта, не потеряв 1.5 // keep — продержаться maxMoves, не потеряв больше 1.5 пешки от стартовой оценки
+  goal: "mate" | "win" | "draw" | "keep" | "gain" | "convert"; // gain — поймать подарок: оценка +2.5 от старта, не потеряв 1.5 // keep — продержаться maxMoves, не потеряв больше 1.5 пешки от стартовой оценки
   maxMoves: number;
   engineSkill: number;
   brief: string;
