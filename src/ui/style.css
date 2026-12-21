@@ -164,3 +164,9 @@ html, body { overflow-x: hidden; }
 .why-q { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .why-opt { text-align: left; padding: 9px 12px; border: 1px solid #cdbba5; border-radius: 8px; background: #fffaf3; font: inherit; cursor: pointer; }
 .why-opt.right { border-color: #6a8f4e; background: #eef3e6; } .why-opt.wrong { border-color: #c0603e; background: #f8e9e2; }
+.memo { margin: 24px 0; }
+.memo summary { cursor: pointer; font-size: 20px; padding: 8px 0; }
+.memo h3 { margin: 16px 0 6px; font-size: 16px; color: #8a5a32; }
+.memo ul { padding-left: 18px; line-height: 1.55; margin: 0; }
+.memo li { margin: 5px 0; }
+.memo-l { color: #9a8a78; font-size: 13px; white-space: nowrap; }

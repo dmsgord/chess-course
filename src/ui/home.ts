@@ -175,6 +175,22 @@ export function renderHome(o: {
   }
   wrap.append(map);
 
+  // Памятка: правила бывалых игроков, у каждого — урок, где оно разбирается.
+  const memo = h("details", "memo");
+  memo.append(h("summary", "", "Правила большого пальца — памятка"));
+  fetch(`${import.meta.env.BASE_URL}lessons/rules.json`)
+    .then((r) => r.json())
+    .then((groups: { title: string; rules: { text: string; lesson: number }[] }[]) => {
+      for (const g of groups) {
+        memo.append(h("h3", "", g.title));
+        const ul = h("ul", "");
+        for (const r of g.rules) ul.append(h("li", "", `${r.text} <span class="memo-l">урок ${r.lesson}</span>`));
+        memo.append(ul);
+      }
+    })
+    .catch(() => {});
+  wrap.append(memo);
+
   // Резервная копия
   const io = h("div", "io");
   const ex = h("button", "link", "Сохранить прогресс в файл");
