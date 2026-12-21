@@ -127,6 +127,7 @@ export function openLesson(ctx: Ctx) {
     panel.append(fb, actions);
     board = createBoard(boardEl, { fen: t.fen, orientation: orient(t.fen), onMove: (mv) => reveal(t.accepted.includes(mv), mv) });
     board.setPosition(t.fen);
+    if (t.shownMove) board.showArrows([[t.shownMove.slice(0, 2), t.shownMove.slice(2, 4), "blue"]]);
   }
 
   // ---------- Идея ----------

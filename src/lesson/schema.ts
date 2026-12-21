@@ -20,6 +20,8 @@ export interface TryFirst {
   accepted: Uci[];
   prompt: string;
   reveal: string;
+  /** Ход из партии ученика — синяя стрелка до ответа. */
+  shownMove?: Uci;
 }
 
 export interface PracticeItem {

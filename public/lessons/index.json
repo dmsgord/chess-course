@@ -24,7 +24,7 @@
   "blockTitle": "Не отдавать даром",
   "title": "Проверка перед ходом",
   "file": "L03.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L04",
