@@ -22,6 +22,8 @@ export interface TryFirst {
   reveal: string;
   /** Ход из партии ученика — синяя стрелка до ответа. */
   shownMove?: Uci;
+  /** Разметка после ответа: стрелки и кружки (откуда = куда). */
+  revealArrows?: Illustration["arrows"];
 }
 
 export interface PracticeItem {
@@ -39,6 +41,8 @@ export interface PracticeItem {
   hint: string;
   explanation: string;
   prompt?: string; // своя постановка задачи вместо «ход белых»
+  /** Разметка к объяснению после решения: стрелки (зелёная — кто бьёт, синяя — защитник) и кружки (откуда = куда, красный — цель без защиты). */
+  explainArrows?: Illustration["arrows"];
 }
 
 export interface Drill {

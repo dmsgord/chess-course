@@ -107,7 +107,7 @@ export function createBoard(
       cg.setAutoShapes([]);
     },
     showArrows(a, color = "green") {
-      cg.setAutoShapes(a.map(([orig, dest, b]) => ({ orig: orig as Key, dest: dest as Key, brush: b ?? color })));
+      cg.setAutoShapes(a.map(([orig, dest, b]) => (orig === dest ? { orig: orig as Key, brush: b ?? color } : { orig: orig as Key, dest: dest as Key, brush: b ?? color })));
     },
     flash(square, kind) {
       cg.setAutoShapes([{ orig: square as Key, brush: kind === "good" ? "green" : "red" }]);

@@ -114,7 +114,7 @@ export function openLesson(ctx: Ctx) {
     };
     const reveal = (ok: boolean, played?: Uci) => {
       board!.setPosition(t.fen, undefined, false);
-      board!.showArrows([[t.accepted[0].slice(0, 2), t.accepted[0].slice(2, 4), "green"]]);
+      board!.showArrows([[t.accepted[0].slice(0, 2), t.accepted[0].slice(2, 4), "green"], ...(t.revealArrows ?? [])]);
       fb.className = `feedback ${ok ? "good" : "hint"}`;
       fb.innerHTML =
         (ok ? "<b>Нашёл.</b> " : played ? `Ты сыграл ${san(t.fen, played)}. Здесь работает ${san(t.fen, t.accepted[0])}, зелёная стрелка. ` : `Здесь работает ${san(t.fen, t.accepted[0])}, зелёная стрелка. `) +
@@ -256,6 +256,7 @@ export function openLesson(ctx: Ctx) {
       board!.showArrows([[best.slice(0, 2), best.slice(2, 4)]]);
       fb.className = "feedback bad";
       fb.innerHTML = `<b>Ход: ${san(fen, best)}.</b>` + richText(item.explanation);
+      if (item.explainArrows) board!.showArrows([[best.slice(0, 2), best.slice(2, 4)], ...item.explainArrows]);
       recordAnswer(false);
       s = skipItem(s, lesson);
       persist();
@@ -363,10 +364,11 @@ export function openLesson(ctx: Ctx) {
         await persist();
         fb.className = "feedback good";
         fb.innerHTML = `<b>${res === "best" ? "Верно" : "Тоже годится"}.</b>`;
+        if (item.explainArrows) board!.showArrows(item.explainArrows);
         actions.replaceChildren(nextBtn());
         // Self-explanation: сначала ученик сам называет, почему ход работает, потом читает объяснение.
         if (item.why && !demo) {
-          const q = h("div", "why-q", "<b>Почему это работает?</b>");
+          const q = h("div", "why-q", "<b>Почему это работает?</b> <span class=\"muted\">Выбери ответ, потом появится разбор.</span>");
           item.why.options.forEach((o, i) => {
             const b = h("button", "why-opt", o);
             b.onclick = () => {
