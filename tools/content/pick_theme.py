@@ -34,6 +34,9 @@ for k in range(0, len(args), 2):
     for p in select(theme, rating=(lo, hi), n=80, max_line=4):
         if p["id"] in used:
             continue
+        if os.environ.get("TO"):  # первый ход — на одно из полей (например TO=h7,h2)
+            if p["line"][0][2:4] not in os.environ["TO"].split(","):
+                continue
         if os.environ.get("DISC"):  # первый ход — вскрытый шах: шах даёт не та фигура, что пошла
             bb = chess.Board(p["fen"]); mv = chess.Move.from_uci(p["line"][0]); bb.push(mv)
             if not bb.is_check() or set(bb.checkers()) <= {mv.to_square}:
