@@ -236,13 +236,16 @@ export function openLesson(ctx: Ctx) {
       fb.innerHTML = richText(item.hint);
     };
     showBtn.onclick = () => revealAndNext();
-    const report = h("button", "link report", "Здесь ошибка?");
+    const report = h("button", "report", "⚑");
+    report.title = "Сообщить об ошибке в задаче";
+    report.setAttribute("aria-label", "Сообщить об ошибке в задаче");
     report.onclick = async () => {
       const text = prompt("Что не так в этой задаче? (ход, подсказка, объяснение)");
       if (!text) return;
       (progress.reports ??= []).push({ itemId: item.id, text, date: new Date().toISOString() });
       await saveProgress(progress);
-      report.textContent = "Записал, спасибо";
+      report.textContent = "✓";
+      report.title = "Записал, спасибо";
       report.disabled = true;
     };
     panel.append(report);
