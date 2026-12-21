@@ -5,6 +5,8 @@ import { VitePWA } from "vite-plugin-pwa";
 // PWA: всё приложение, уроки, фигуры и движок кэшируются для офлайна (поезд).
 export default defineConfig({
   base: "./",
+  // Время сборки показывается внизу главной: по нему видно, обновилась ли версия на телефоне.
+  define: { __BUILD__: JSON.stringify(new Date().toISOString()) },
   server: { host: true },
   plugins: [
     VitePWA({

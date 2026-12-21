@@ -8,6 +8,11 @@ import { syncNow, syncToken } from "./progress/sync";
 import { dueCards, localDate } from "./progress/srs";
 import { renderHome, type LessonIndexEntry } from "./ui/home";
 import { openLesson } from "./ui/lessonView";
+import { registerSW } from "virtual:pwa-register";
+
+// Новая версия на сайте: сервис-воркер скачивает её в фоне, и страница сама перезагружается.
+// Без этого установленное на телефон приложение показывало старую версию до ручного перезапуска.
+registerSW({ immediate: true });
 
 const root = document.getElementById("app")!;
 const base = import.meta.env.BASE_URL;

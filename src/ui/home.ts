@@ -256,5 +256,6 @@ export function renderHome(o: {
     sy.append(inp, on);
   }
   wrap.append(sy);
+  wrap.append(h("p", "build", `Версия от ${new Date(__BUILD__).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`));
   o.root.append(wrap);
 }
