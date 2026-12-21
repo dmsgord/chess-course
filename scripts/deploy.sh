@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 npx vitest run
+.venv/bin/python tools/content/slop_check.py > /dev/null || { echo "Тексты не прошли проверку ВП:ПРГЕН: .venv/bin/python tools/content/slop_check.py --list"; exit 1; }
 npx vite build
 touch dist/.nojekyll
 cd dist

@@ -103,7 +103,7 @@ export function openLesson(ctx: Ctx) {
     const t = lesson.tryFirst!;
     const { boardEl, panel } = frame();
     panel.append(h("h1", "title", lesson.title));
-    panel.append(h("div", "item-prompt", "<b>Попробуй сам — до объяснения.</b> Не в зачёт: не выйдет — нормально, сразу после разберём."));
+    panel.append(h("div", "item-prompt", "<b>Попробуй сам, до объяснения.</b> Не в зачёт: не выйдет, ничего страшного, сразу после разберём."));
     panel.append(h("div", "item-goal", t.prompt));
     const fb = h("div", "feedback");
     const actions = h("div", "actions");
@@ -117,11 +117,11 @@ export function openLesson(ctx: Ctx) {
       board!.showArrows([[t.accepted[0].slice(0, 2), t.accepted[0].slice(2, 4), "green"]]);
       fb.className = `feedback ${ok ? "good" : "hint"}`;
       fb.innerHTML =
-        (ok ? "<b>Нашёл.</b> " : played ? `Ты сыграл ${san(t.fen, played)}. Здесь работает ${san(t.fen, t.accepted[0])} — зелёная стрелка. ` : `Здесь работает ${san(t.fen, t.accepted[0])} — зелёная стрелка. `) +
+        (ok ? "<b>Нашёл.</b> " : played ? `Ты сыграл ${san(t.fen, played)}. Здесь работает ${san(t.fen, t.accepted[0])}, зелёная стрелка. ` : `Здесь работает ${san(t.fen, t.accepted[0])}, зелёная стрелка. `) +
         richText(t.reveal);
       actions.replaceChildren(toIntro);
     };
-    const dunno = h("button", "ghost", "Не вижу — покажи");
+    const dunno = h("button", "ghost", "Не вижу, покажи");
     dunno.onclick = () => reveal(false);
     actions.append(dunno);
     panel.append(fb, actions);
@@ -210,7 +210,7 @@ export function openLesson(ctx: Ctx) {
       ),
     );
     if (s.itemIndex === 0)
-      panel.append(h("div", "item-howto", "Ходи мышкой или пальцем: перетащи фигуру или нажми на неё, потом на поле. Не видишь ход — «Подсказка», потом «Показать ход»."));
+      panel.append(h("div", "item-howto", "Ходи мышкой или пальцем: перетащи фигуру или нажми на неё, потом на поле. Не видишь ход? Нажми «Подсказка», потом «Показать ход»."));
     const dots = h("div", "dots");
     lesson.practice.forEach((it, i) => {
       const st = s.firstTry[it.id];
@@ -295,13 +295,13 @@ export function openLesson(ctx: Ctx) {
             };
             actions.replaceChildren(retry);
             if (after.isGameOver()) {
-              fb.innerHTML = `<b>Не то.</b> Попробуй ещё раз — с подсказкой.`;
+              fb.innerHTML = `<b>Не то.</b> Попробуй ещё раз, с подсказкой.`;
             } else {
               try {
                 const rep = await getEngine().bestMove(after.fen(), { movetimeMs: 700, skill: 20 });
                 if (!retried) {
                   board!.showArrows([[rep.slice(0, 2), rep.slice(2, 4), "red"]]);
-                  fb.innerHTML = `<b>Не то.</b> На ${san(fen, mv)} у соперника есть ответ ${san(after.fen(), rep)} — красная стрелка. Нажми «Попробовать снова», дам подсказку.`;
+                  fb.innerHTML = `<b>Не то.</b> На ${san(fen, mv)} у соперника есть ответ ${san(after.fen(), rep)} (красная стрелка). Нажми «Попробовать снова», дам подсказку.`;
                 }
               } catch {
                 if (!retried) fb.innerHTML = `<b>Не то.</b> Нажми «Попробовать снова», дам подсказку.`;
@@ -383,9 +383,9 @@ export function openLesson(ctx: Ctx) {
       board!.showArrows([[mvNow.slice(0, 2), mvNow.slice(2, 4), "green"]]);
       fb.className = "feedback demo";
       fb.innerHTML =
-        (s.playerMoveIndex === 0 ? `<b>Разбираем вместе.</b> Первую задачу решаем по стрелке, дальше — сам.` : `<b>Дальше по стрелке.</b>`) +
+        (s.playerMoveIndex === 0 ? `<b>Разбираем вместе.</b> Первую задачу решаем по стрелке, дальше сам.` : `<b>Дальше по стрелке.</b>`) +
         richText(item.explanation) +
-        `<p>Сыграй ход ${san(fen, mvNow)} — зелёная стрелка.</p>`;
+        `<p>Сыграй ход ${san(fen, mvNow)} по зелёной стрелке.</p>`;
     }
 
     function recordAnswer(correct: boolean) {
@@ -478,7 +478,7 @@ export function openLesson(ctx: Ctx) {
         return true;
       }
       if (g.isDraw() || g.isStalemate()) {
-        if (d.goal === "draw") await done(true, "<b>Ничья.</b> Удержал — закрепление выполнено.");
+        if (d.goal === "draw") await done(true, "<b>Ничья.</b> Удержал, закрепление выполнено.");
         else await done(false, `<b>Ничья${g.isStalemate() ? " (пат)" : ""}.</b> Здесь нужна победа. Попробуй ещё раз.`);
         return true;
       }
@@ -497,11 +497,11 @@ export function openLesson(ctx: Ctx) {
           return true;
         }
         if (pov < startEval - 150) {
-          await done(false, "<b>Подарок сделал ты.</b> Оценка упала больше чем на полторы пешки — последний ход движка подсвечен. Начни заново.");
+          await done(false, "<b>Подарок сделал ты.</b> Оценка упала больше чем на полторы пешки. Последний ход движка подсвечен. Начни заново.");
           return true;
         }
         if (myMoves >= d.maxMoves) {
-          await done(false, `<b>${d.maxMoves} ходов, а подарок не пойман.</b> Скорее всего, он был — проверяй поля своих коней после каждого хода движка. Начни заново.`);
+          await done(false, `<b>${d.maxMoves} ходов, а подарок не пойман.</b> Скорее всего, он был. Проверяй поля своих коней после каждого хода движка. Начни заново.`);
           return true;
         }
         return false;
@@ -510,11 +510,11 @@ export function openLesson(ctx: Ctx) {
         // Реализация перевеса: засчитано, когда перевес вырос до +9 или фигур мало и перевес ≥ +4.
         const pieces = g.board().flat().filter((x) => x && x.type !== "p" && x.type !== "k").length;
         if (pov >= 900 || (pieces <= 4 && pov >= 400)) {
-          await done(true, "<b>Перевес реализован.</b> Фигуры разменяны или материала стало ещё больше — дальше дело техники. Закрепление выполнено.");
+          await done(true, "<b>Перевес реализован.</b> Фигуры разменяны или материала стало ещё больше, дальше дело техники. Закрепление выполнено.");
           return true;
         }
         if (pov < 150) {
-          await done(false, "<b>Перевес упущен.</b> Оценка меньше +1.5. Последний ход движка подсвечен — посмотри, какую контригру ты ему дал, и начни заново.");
+          await done(false, "<b>Перевес упущен.</b> Оценка меньше +1.5. Последний ход движка подсвечен: посмотри, какую контригру ты ему дал, и начни заново.");
           return true;
         }
         if (myMoves >= d.maxMoves) {
@@ -526,7 +526,7 @@ export function openLesson(ctx: Ctx) {
       if (d.goal === "keep") {
         if (startEval === null) startEval = pov;
         if (pov < startEval - 150) {
-          await done(false, "<b>Материал ушёл.</b> Оценка упала больше чем на полторы пешки. Последний ход движка подсвечен на доске — посмотри, что он забрал и почему это висело, и начни заново.");
+          await done(false, "<b>Материал ушёл.</b> Оценка упала больше чем на полторы пешки. Последний ход движка подсвечен на доске: посмотри, что он забрал и почему это висело, и начни заново.");
           return true;
         }
         if (myMoves >= d.maxMoves) {
@@ -536,7 +536,7 @@ export function openLesson(ctx: Ctx) {
         return false;
       }
       if (d.goal !== "draw" && ev.mate !== undefined && ev.mate > 0 && ev.mate <= 3) {
-        await done(true, `<b>Мат в ${ev.mate} неизбежен.</b> Дальше дело техники — закрепление выполнено.`);
+        await done(true, `<b>Мат в ${ev.mate} неизбежен.</b> Дальше дело техники, закрепление выполнено.`);
         return true;
       }
       if (d.goal !== "draw" && pov < 150) {
@@ -574,15 +574,15 @@ export function openLesson(ctx: Ctx) {
     panel.append(h("h1", "title", ctx.isReview ? "Повторение закончено" : lesson.title));
     panel.append(h("div", "score", `${sm.firstTryCorrect} <small>из ${sm.total} с первой попытки</small>`));
     let verdict: string;
-    if (ctx.isReview) verdict = "Ошибки вернутся завтра, верные — через больший интервал.";
+    if (ctx.isReview) verdict = "Ошибки вернутся завтра, верные позже.";
     else if (lesson.kind === "test") verdict = "Это не оценка, а карта: что уже работает и где копать. Она же сохранена на главной.";
     else if (sm.passed) verdict = "Урок пройден.";
-    else if (!sm.drillsDone) verdict = "Закрепление не получилось — это нормально с первого раза. Урок помечен «повторить»: вернись к нему завтра, на свежую голову обычно щёлкает.";
-    else verdict = "Для зачёта нужно 80% с первой попытки. С первого прохода не вышло — это нормально: урок помечен «повторить», вернись к нему завтра. Во второй раз обычно щёлкает.";
+    else if (!sm.drillsDone) verdict = "С первого раза закрепление не получилось, так бывает. Урок помечен «повторить»: вернись к нему завтра, на свежую голову обычно щёлкает.";
+    else verdict = "Для зачёта нужно 80% с первой попытки. С первого прохода не вышло, так бывает. Урок помечен «повторить», вернись к нему завтра. Во второй раз обычно щёлкает.";
     panel.append(h("p", "verdict", verdict));
     // Backward Design / Ганье-8: достигнута ли заявленная цель.
     if (lesson.goal && !ctx.isReview && lesson.kind !== "test")
-      panel.append(h("div", `goal ${sm.passed ? "goal-ok" : "goal-no"}`, `<span class="label">Цель урока — ${sm.passed ? "достигнута" : "пока нет"}</span>${lesson.goal}`));
+      panel.append(h("div", `goal ${sm.passed ? "goal-ok" : "goal-no"}`, `<span class="label">Цель урока: ${sm.passed ? "достигнута" : "пока нет"}</span>${lesson.goal}`));
     // Входной тест — диагностика: по каждой теме результат и куда смотреть.
     if (lesson.kind === "test" && !ctx.isReview) {
       const rows = new Map<string, { ok: number; n: number; lesson: string }>();
@@ -595,7 +595,7 @@ export function openLesson(ctx: Ctx) {
       const tbl = h("div", "test-map");
       for (const [t, r] of [...rows].sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n))
         tbl.append(h("div", `test-row ${r.ok === r.n ? "ok" : r.ok === 0 ? "no" : "mid"}`, `<span>${THEMES[t] ?? t}</span><span>${r.ok} из ${r.n}</span><span>${r.lesson ? `урок ${r.lesson}` : ""}</span>`));
-      panel.append(h("p", "", "Сверху — темы, где сейчас слабее всего. Уроки идут по порядку, но на эти обрати особое внимание."), tbl);
+      panel.append(h("p", "", "Сверху темы, где сейчас слабее всего. Уроки идут по порядку, но на эти обрати особое внимание."), tbl);
     }
     if (sm.toReview.length && !ctx.isReview)
       panel.append(h("p", "", `В повторение ушло позиций: ${sm.toReview.length}. Они вернутся завтра.`));

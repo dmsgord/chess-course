@@ -82,7 +82,7 @@ export function renderHome(o: {
   o.root.replaceChildren();
   const wrap = h("div", "home");
   wrap.append(h("h1", "home-title", "Шахматы: курс"));
-  wrap.append(h("p", "home-sub", "От 1500 до разряда. Урок в день, повторение — по ошибкам."));
+  wrap.append(h("p", "home-sub", "От 1500 до разряда. Урок в день, повторение по ошибкам."));
 
   // Первый запуск: как устроен курс и что делать (цель — до первого действия).
   if (!localStorage.getItem("onboarded")) {
@@ -92,11 +92,11 @@ export function renderHome(o: {
       h(
         "ol",
         "",
-        "<li><b>Входной тест</b> — 24 позиции, минут 20. В каждой написано, что найти: мат или выигрыш фигуры. Ошибаться можно: тест покажет, какие темы уже работают.</li>" +
-          "<li><b>Уроки</b> — по одному в день, 15–20 минут. Короткое объяснение с примером, потом задачи на доске (первую разбираем вместе), в конце — доигрываешь позицию из своей партии против движка.</li>" +
-          "<li><b>Повторения</b> — позиции, где ты ошибся, вернутся через 1, 3, 7 и 21 день. Так навык остаётся.</li>",
+        "<li><b>Входной тест.</b> 24 позиции, минут 20. В каждой написано, что найти: мат или выигрыш фигуры. Ошибаться можно: тест покажет, какие темы уже работают.</li>" +
+          "<li><b>Уроки.</b> По одному в день, 15–20 минут. Короткое объяснение с примером, потом задачи на доске (первую разбираем вместе), в конце доигрываешь позицию из своей партии против движка.</li>" +
+          "<li><b>Повторения.</b> Позиции, где ты ошибся, вернутся через 1, 3, 7 и 21 день. Так навык остаётся.</li>",
       ),
-      h("p", "", "Цель курса — играть на III разряд в очном турнире."),
+      h("p", "", "Цель курса: играть на III разряд в очном турнире."),
     );
     const go = h("button", "primary", "Понятно, к тесту");
     go.onclick = () => {
@@ -176,7 +176,7 @@ export function renderHome(o: {
 
   // Памятка: правила бывалых игроков, у каждого — урок, где оно разбирается.
   const memo = h("details", "memo");
-  memo.append(h("summary", "", "Правила большого пальца — памятка"));
+  memo.append(h("summary", "", "Памятка: правила большого пальца"));
   fetch(`${import.meta.env.BASE_URL}lessons/rules.json`)
     .then((r) => r.json())
     .then((groups: { title: string; rules: { text: string; lesson: number }[] }[]) => {
@@ -239,7 +239,7 @@ export function renderHome(o: {
     };
     sy.append(now, off);
   } else {
-    sy.append(h("p", "", "Нужен токен GitHub с одним правом — <b>gist</b>: github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token, отметь только «gist». Вставь его здесь на телефоне и на компьютере. Прогресс хранится в твоём закрытом gist."));
+    sy.append(h("p", "", "Нужен токен GitHub с одним правом, <b>gist</b>: github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token, отметь только «gist». Вставь его здесь на телефоне и на компьютере. Прогресс хранится в твоём закрытом gist."));
     const inp = h("input", "sync-token") as HTMLInputElement;
     inp.type = "password";
     inp.placeholder = "ghp_…";

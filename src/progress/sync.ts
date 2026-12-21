@@ -75,7 +75,7 @@ async function gh(path: string, token: string, init: RequestInit = {}) {
     });
   } catch {
     // Сеть не пустила запрос до api.github.com: нет интернета, VPN, блокировщик рекламы.
-    throw new Error("Нет связи с GitHub (api.github.com). Проверь интернет; если включён VPN или блокировщик рекламы — попробуй без него или с ним.");
+    throw new Error("Нет связи с GitHub (api.github.com). Проверь интернет; если включён VPN или блокировщик рекламы, попробуй без него или с ним.");
   }
   if (r.status === 401) throw new Error("Токен не подходит: проверь, что он действует и у него есть право gist.");
   if (!r.ok) throw new Error(`GitHub ответил ${r.status}`);
