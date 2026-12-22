@@ -420,7 +420,7 @@
   "blockTitle": "Турнир",
   "title": "Как получить разряд",
   "file": "L50.json",
-  "available": false
+  "available": true
  },
  {
   "id": "N01",
