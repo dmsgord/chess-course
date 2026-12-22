@@ -330,7 +330,7 @@
   "blockTitle": "Стратегия",
   "title": "Проходная пешка: создать и продвинуть",
   "file": "L40.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L41",
