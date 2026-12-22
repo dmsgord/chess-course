@@ -312,7 +312,7 @@
   "blockTitle": "Стратегия",
   "title": "Изолированная пешка",
   "file": "L38.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L39",
