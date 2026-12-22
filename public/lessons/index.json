@@ -189,17 +189,8 @@
   "available": true
  },
  {
-  "id": "L22",
-  "number": 22,
-  "block": "E",
-  "blockTitle": "Дебюты",
-  "title": "Центр",
-  "file": "L22.json",
-  "available": false
- },
- {
   "id": "L23",
-  "number": 23,
+  "number": 22,
   "block": "E",
   "blockTitle": "Дебюты",
   "title": "Развитие и рокировка",
@@ -207,26 +198,8 @@
   "available": true
  },
  {
-  "id": "L24",
-  "number": 24,
-  "block": "E",
-  "blockTitle": "Дебюты",
-  "title": "Открытые и закрытые дебюты",
-  "file": "L24.json",
-  "available": false
- },
- {
-  "id": "L25",
-  "number": 25,
-  "block": "E",
-  "blockTitle": "Дебюты",
-  "title": "Гамбиты и ловушки",
-  "file": "L25.json",
-  "available": false
- },
- {
   "id": "L26",
-  "number": 26,
+  "number": 23,
   "block": "E",
   "blockTitle": "Дебюты",
   "title": "1.a3 и 1…a6: что говорят твои партии",
@@ -235,7 +208,7 @@
  },
  {
   "id": "L27",
-  "number": 27,
+  "number": 24,
   "block": "E",
   "blockTitle": "Дебюты",
   "title": "Итальянская партия за белых",
@@ -244,7 +217,7 @@
  },
  {
   "id": "L28",
-  "number": 28,
+  "number": 25,
   "block": "E",
   "blockTitle": "Дебюты",
   "title": "1…e5 за чёрных",
@@ -253,7 +226,7 @@
  },
  {
   "id": "L29",
-  "number": 29,
+  "number": 26,
   "block": "E",
   "blockTitle": "Дебюты",
   "title": "1…d5 против 1.d4",
@@ -262,7 +235,7 @@
  },
  {
   "id": "L30",
-  "number": 30,
+  "number": 27,
   "block": "E2",
   "blockTitle": "Ловушки",
   "title": "Ловушки: как они работают и мат на f7",
@@ -271,7 +244,7 @@
  },
  {
   "id": "L31",
-  "number": 31,
+  "number": 28,
   "block": "E2",
   "blockTitle": "Ловушки",
   "title": "Ловушка Легаля и связанный конь",
@@ -280,7 +253,7 @@
  },
  {
   "id": "L32",
-  "number": 32,
+  "number": 29,
   "block": "E2",
   "blockTitle": "Ловушки",
   "title": "Шах ферзём с вилкой: ловим незащищённые фигуры",
@@ -289,7 +262,7 @@
  },
  {
   "id": "L33",
-  "number": 33,
+  "number": 30,
   "block": "E2",
   "blockTitle": "Ловушки",
   "title": "Ловушки у рокированного короля",
@@ -298,7 +271,7 @@
  },
  {
   "id": "L34",
-  "number": 34,
+  "number": 31,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Активные и пассивные фигуры",
@@ -307,7 +280,7 @@
  },
  {
   "id": "L35",
-  "number": 35,
+  "number": 32,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Хороший и плохой слон",
@@ -316,7 +289,7 @@
  },
  {
   "id": "L36",
-  "number": 36,
+  "number": 33,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Слабые поля и форпосты",
@@ -325,7 +298,7 @@
  },
  {
   "id": "L37",
-  "number": 37,
+  "number": 34,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Открытые линии и ладья на 7-й горизонтали",
@@ -334,7 +307,7 @@
  },
  {
   "id": "L38",
-  "number": 38,
+  "number": 35,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Изолированная пешка",
@@ -343,7 +316,7 @@
  },
  {
   "id": "L39",
-  "number": 39,
+  "number": 36,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Сдвоенные, отсталые, висячие пешки",
@@ -352,7 +325,7 @@
  },
  {
   "id": "L40",
-  "number": 40,
+  "number": 37,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "Проходная пешка: создать и продвинуть",
@@ -361,7 +334,7 @@
  },
  {
   "id": "L41",
-  "number": 41,
+  "number": 38,
   "block": "F",
   "blockTitle": "Стратегия",
   "title": "План за 4 вопроса",
@@ -370,7 +343,7 @@
  },
  {
   "id": "L42",
-  "number": 42,
+  "number": 39,
   "block": "G",
   "blockTitle": "Атака на короля",
   "title": "Атака при одноимённых рокировках",
@@ -379,7 +352,7 @@
  },
  {
   "id": "L43",
-  "number": 43,
+  "number": 40,
   "block": "G",
   "blockTitle": "Атака на короля",
   "title": "Разноимённые рокировки",
@@ -388,7 +361,7 @@
  },
  {
   "id": "L44",
-  "number": 44,
+  "number": 41,
   "block": "H",
   "blockTitle": "Эндшпиль",
   "title": "Активный король и квадрат пешки",
@@ -397,7 +370,7 @@
  },
  {
   "id": "L45",
-  "number": 45,
+  "number": 42,
   "block": "H",
   "blockTitle": "Эндшпиль",
   "title": "Оппозиция и ключевые поля",
@@ -406,7 +379,7 @@
  },
  {
   "id": "L46",
-  "number": 46,
+  "number": 43,
   "block": "H",
   "blockTitle": "Эндшпиль",
   "title": "Ладейный эндшпиль: позиция Филидора",
@@ -415,7 +388,7 @@
  },
  {
   "id": "L47",
-  "number": 47,
+  "number": 44,
   "block": "H",
   "blockTitle": "Эндшпиль",
   "title": "Ладейный эндшпиль: позиция Лусены",
@@ -424,7 +397,7 @@
  },
  {
   "id": "L48",
-  "number": 48,
+  "number": 45,
   "block": "H",
   "blockTitle": "Эндшпиль",
   "title": "Ферзь против пешки",
@@ -433,7 +406,7 @@
  },
  {
   "id": "L49",
-  "number": 49,
+  "number": 46,
   "block": "I",
   "blockTitle": "Турнир",
   "title": "Время на часах",
@@ -442,7 +415,7 @@
  },
  {
   "id": "L50",
-  "number": 50,
+  "number": 47,
   "block": "I",
   "blockTitle": "Турнир",
   "title": "Как получить разряд",
@@ -451,7 +424,7 @@
  },
  {
   "id": "N01",
-  "number": 51,
+  "number": 48,
   "block": "N",
   "blockTitle": "После курса: свежие партии",
   "title": "Что изменилось в новых партиях",
