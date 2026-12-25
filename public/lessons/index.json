@@ -411,7 +411,7 @@
   "blockTitle": "Турнир",
   "title": "Время на часах",
   "file": "L49.json",
-  "available": false
+  "available": true
  },
  {
   "id": "L50",
