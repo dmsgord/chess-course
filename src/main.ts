@@ -25,6 +25,15 @@ async function boot() {
     lessons.set(e.id, validateLesson(raw, style));
   }
   const progress = await loadProgress();
+  // Карточки повторения на задачи, которых в курсе больше нет (задачу убрали или заменили), выкидываем:
+  // иначе счётчик «Повторить ошибки» обещает задачи, а повторение открывается пустым.
+  const pruneCards = (p: Progress) => {
+    p.cards = p.cards.filter((c) => {
+      const l = lessons.get(c.lessonId);
+      return !l || l.practice.some((x) => x.id === c.itemId);
+    });
+  };
+  pruneCards(progress);
   const blockTitle = (id: string) => index.find((e) => e.id === id)?.blockTitle ?? "";
 
   const home = () => {
@@ -66,6 +75,7 @@ async function boot() {
     const session = progress.session;
     Object.assign(progress, m);
     progress.session = session;
+    pruneCards(progress);
   };
   const sync = async (rerender: boolean) => {
     if (!syncToken() || !navigator.onLine || syncing) return;
