@@ -1,0 +1,435 @@
+[
+ {
+  "id": "L01",
+  "number": 1,
+  "block": "0",
+  "blockTitle": "Старт",
+  "title": "Входной тест",
+  "file": "L01.json",
+  "available": true
+ },
+ {
+  "id": "L02",
+  "number": 2,
+  "block": "A",
+  "blockTitle": "Не отдавать даром",
+  "title": "Висячие фигуры",
+  "file": "L02.json",
+  "available": true
+ },
+ {
+  "id": "L03",
+  "number": 3,
+  "block": "A",
+  "blockTitle": "Не отдавать даром",
+  "title": "Проверка перед ходом",
+  "file": "L03.json",
+  "available": true
+ },
+ {
+  "id": "L04",
+  "number": 4,
+  "block": "A",
+  "blockTitle": "Не отдавать даром",
+  "title": "Что задумал соперник",
+  "file": "L04.json",
+  "available": true
+ },
+ {
+  "id": "L05",
+  "number": 5,
+  "block": "A",
+  "blockTitle": "Не отдавать даром",
+  "title": "Ловим подарки",
+  "file": "L05.json",
+  "available": true
+ },
+ {
+  "id": "L06",
+  "number": 6,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Вилка",
+  "file": "L06.json",
+  "available": true
+ },
+ {
+  "id": "L07",
+  "number": 7,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Связка",
+  "file": "L07.json",
+  "available": true
+ },
+ {
+  "id": "L08",
+  "number": 8,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Рентген и открытое нападение",
+  "file": "L08.json",
+  "available": true
+ },
+ {
+  "id": "L09",
+  "number": 9,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Открытый и двойной шах",
+  "file": "L09.json",
+  "available": true
+ },
+ {
+  "id": "L10",
+  "number": 10,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Отвлечение и завлечение",
+  "file": "L10.json",
+  "available": true
+ },
+ {
+  "id": "L11",
+  "number": 11,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Уничтожение защиты и перегрузка",
+  "file": "L11.json",
+  "available": true
+ },
+ {
+  "id": "L12",
+  "number": 12,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Промежуточный ход",
+  "file": "L12.json",
+  "available": true
+ },
+ {
+  "id": "L13",
+  "number": 13,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Мат по последней горизонтали",
+  "file": "L13.json",
+  "available": true
+ },
+ {
+  "id": "L14",
+  "number": 14,
+  "block": "B",
+  "blockTitle": "Тактика",
+  "title": "Жертвы на f7 и h7",
+  "file": "L14.json",
+  "available": true
+ },
+ {
+  "id": "L15",
+  "number": 15,
+  "block": "C",
+  "blockTitle": "Счёт вариантов",
+  "title": "Ходы-кандидаты",
+  "file": "L15.json",
+  "available": true
+ },
+ {
+  "id": "L16",
+  "number": 16,
+  "block": "C",
+  "blockTitle": "Счёт вариантов",
+  "title": "Счёт вариантов на 3 или 4 хода",
+  "file": "L16.json",
+  "available": true
+ },
+ {
+  "id": "L17",
+  "number": 17,
+  "block": "D",
+  "blockTitle": "Пешки и перевес",
+  "title": "Пешки перед своим королём",
+  "file": "L17.json",
+  "available": true
+ },
+ {
+  "id": "L18",
+  "number": 18,
+  "block": "D",
+  "blockTitle": "Пешки и перевес",
+  "title": "Пешка назад не ходит: когда двигать пешки",
+  "file": "L18.json",
+  "available": true
+ },
+ {
+  "id": "L19",
+  "number": 19,
+  "block": "D",
+  "blockTitle": "Пешки и перевес",
+  "title": "Как реализовать перевес",
+  "file": "L19.json",
+  "available": true
+ },
+ {
+  "id": "L20",
+  "number": 20,
+  "block": "D",
+  "blockTitle": "Пешки и перевес",
+  "title": "Переход в выигранный эндшпиль",
+  "file": "L20.json",
+  "available": true
+ },
+ {
+  "id": "L21",
+  "number": 21,
+  "block": "E",
+  "blockTitle": "Дебюты",
+  "title": "Три задачи дебюта",
+  "file": "L21.json",
+  "available": true
+ },
+ {
+  "id": "L23",
+  "number": 22,
+  "block": "E",
+  "blockTitle": "Дебюты",
+  "title": "Развитие и рокировка",
+  "file": "L23.json",
+  "available": true
+ },
+ {
+  "id": "L26",
+  "number": 23,
+  "block": "E",
+  "blockTitle": "Дебюты",
+  "title": "1.a3 и 1…a6: что говорят твои партии",
+  "file": "L26.json",
+  "available": true
+ },
+ {
+  "id": "L27",
+  "number": 24,
+  "block": "E",
+  "blockTitle": "Дебюты",
+  "title": "Итальянская партия за белых",
+  "file": "L27.json",
+  "available": true
+ },
+ {
+  "id": "L28",
+  "number": 25,
+  "block": "E",
+  "blockTitle": "Дебюты",
+  "title": "1…e5 за чёрных",
+  "file": "L28.json",
+  "available": true
+ },
+ {
+  "id": "L29",
+  "number": 26,
+  "block": "E",
+  "blockTitle": "Дебюты",
+  "title": "1…d5 против 1.d4",
+  "file": "L29.json",
+  "available": true
+ },
+ {
+  "id": "L30",
+  "number": 27,
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Ловушки: как они работают и мат на f7",
+  "file": "L30.json",
+  "available": true
+ },
+ {
+  "id": "L31",
+  "number": 28,
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Ловушка Легаля и связанный конь",
+  "file": "L31.json",
+  "available": true
+ },
+ {
+  "id": "L32",
+  "number": 29,
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Шах ферзём с вилкой: ловим незащищённые фигуры",
+  "file": "L32.json",
+  "available": true
+ },
+ {
+  "id": "L33",
+  "number": 30,
+  "block": "E2",
+  "blockTitle": "Ловушки",
+  "title": "Ловушки у рокированного короля",
+  "file": "L33.json",
+  "available": true
+ },
+ {
+  "id": "L34",
+  "number": 31,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Активные и пассивные фигуры",
+  "file": "L34.json",
+  "available": true
+ },
+ {
+  "id": "L35",
+  "number": 32,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Хороший и плохой слон",
+  "file": "L35.json",
+  "available": true
+ },
+ {
+  "id": "L36",
+  "number": 33,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Слабые поля и форпосты",
+  "file": "L36.json",
+  "available": true
+ },
+ {
+  "id": "L37",
+  "number": 34,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Открытые линии и ладья на 7-й горизонтали",
+  "file": "L37.json",
+  "available": true
+ },
+ {
+  "id": "L38",
+  "number": 35,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Изолированная пешка",
+  "file": "L38.json",
+  "available": true
+ },
+ {
+  "id": "L39",
+  "number": 36,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Сдвоенные, отсталые, висячие пешки",
+  "file": "L39.json",
+  "available": true
+ },
+ {
+  "id": "L40",
+  "number": 37,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "Проходная пешка: создать и продвинуть",
+  "file": "L40.json",
+  "available": true
+ },
+ {
+  "id": "L41",
+  "number": 38,
+  "block": "F",
+  "blockTitle": "Стратегия",
+  "title": "План за 4 вопроса",
+  "file": "L41.json",
+  "available": true
+ },
+ {
+  "id": "L42",
+  "number": 39,
+  "block": "G",
+  "blockTitle": "Атака на короля",
+  "title": "Атака при одноимённых рокировках",
+  "file": "L42.json",
+  "available": true
+ },
+ {
+  "id": "L43",
+  "number": 40,
+  "block": "G",
+  "blockTitle": "Атака на короля",
+  "title": "Разноимённые рокировки",
+  "file": "L43.json",
+  "available": true
+ },
+ {
+  "id": "L44",
+  "number": 41,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Активный король и квадрат пешки",
+  "file": "L44.json",
+  "available": true
+ },
+ {
+  "id": "L45",
+  "number": 42,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Оппозиция и ключевые поля",
+  "file": "L45.json",
+  "available": true
+ },
+ {
+  "id": "L46",
+  "number": 43,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Ладейный эндшпиль: позиция Филидора",
+  "file": "L46.json",
+  "available": true
+ },
+ {
+  "id": "L47",
+  "number": 44,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Ладейный эндшпиль: позиция Лусены",
+  "file": "L47.json",
+  "available": true
+ },
+ {
+  "id": "L48",
+  "number": 45,
+  "block": "H",
+  "blockTitle": "Эндшпиль",
+  "title": "Ферзь против пешки",
+  "file": "L48.json",
+  "available": true
+ },
+ {
+  "id": "L49",
+  "number": 46,
+  "block": "I",
+  "blockTitle": "Турнир",
+  "title": "Время на часах",
+  "file": "L49.json",
+  "available": true
+ },
+ {
+  "id": "L50",
+  "number": 47,
+  "block": "I",
+  "blockTitle": "Турнир",
+  "title": "Как получить разряд",
+  "file": "L50.json",
+  "available": true
+ },
+ {
+  "id": "N01",
+  "number": 48,
+  "block": "N",
+  "blockTitle": "После курса: свежие партии",
+  "title": "Что изменилось в новых партиях",
+  "file": "N01.json",
+  "available": false,
+  "extra": true
+ }
+]
